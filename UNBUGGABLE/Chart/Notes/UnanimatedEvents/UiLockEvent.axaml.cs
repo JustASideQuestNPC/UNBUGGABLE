@@ -12,7 +12,7 @@ using UNBUGGABLE.Views;
 
 namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
-public partial class UiLockEventDialog : BaseDialog<bool>
+public partial class UiLockEventDialog : UnanimatedEventBaseDialog
 {
     public bool NewLockUi => LockUiToggle.IsChecked ?? false;
     
@@ -20,24 +20,6 @@ public partial class UiLockEventDialog : BaseDialog<bool>
     {
         InitializeComponent();
         LockUiToggle.IsChecked = lockUi;
-    }
-    
-    public async Task<Optional<bool>> ShowAsync()
-    {
-        App.DialogIsOpen = true;
-        var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
-        return result;
-    }
-    
-    protected void ConfirmButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(true);
-    }
-    
-    protected void CancelButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(false);
     }
 }
 
@@ -51,7 +33,7 @@ public class UiLockEvent : UnanimatedEventBase
     {
         var editDialog = new UiLockEventDialog(LockUi);
         var result = await editDialog.ShowAsync();
-        if (result is { HasValue: true, Value: true } && editDialog.NewLockUi != LockUi)
+        if (result is { HasValue: true, Value: true } && (editDialog.NewLockUi != LockUi || isNew))
         {
             return new UiLockEvent
             {
@@ -66,5 +48,38 @@ public class UiLockEvent : UnanimatedEventBase
     public override string ToEventString()
     {
         return $"UI,{Time + Chart.Metadata.ChartOffset},ForceLockedUI:{LockUi}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "uil",
+            $"{Time - startTime}",
+            LockUi ? "1" : "0"
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new UiLockEvent
+            {
+                Time = long.Parse(chunks[1]),
+                LockUi = chunks[2] == "1",
+            };
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

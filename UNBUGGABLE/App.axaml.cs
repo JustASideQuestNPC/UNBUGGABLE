@@ -17,7 +17,7 @@ using UNBUGGABLE.Views;
 
 namespace UNBUGGABLE;
 
-public partial class App : Application
+public class App : Application
 {
     public static TopLevel? TopLevel =>
         Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop ?
@@ -27,16 +27,21 @@ public partial class App : Application
     public static MainWindowViewModel MainWindowViewModel =>
         MainWindow.DataContext as MainWindowViewModel;
 
-    private static bool _dialogIsOpen = false;
-    public static bool DialogIsOpen
+    private static int _numDialogsOpen = 0;
+    public static int NumDialogsOpen
     {
-        get => _dialogIsOpen;
+        get => _numDialogsOpen;
         set
         {
-            _dialogIsOpen = value;
-            InputManager.ResetInputStates();
+            _numDialogsOpen = value;
+            if (value == 0)
+            {
+                InputManager.ResetInputStates();
+            }
         }
     }
+    
+    public static bool DialogIsOpen => NumDialogsOpen > 0;
     
     public override void Initialize()
     {

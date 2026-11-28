@@ -1209,7 +1209,7 @@ public static class ThemeManager
         
         // update code rendering colors
         CameraChange.UpdateStyles();
-        UnanimatedEventBase.UpdateStyles();
+        UnanimatedEventGroup.UpdateStyles();
         CopNote.UpdateStyles();
         FreestyleNote.UpdateStyles();
         HoldNote.UpdateStyles();

@@ -11,19 +11,21 @@
     </UserControl.Styles>
     
     <Border Classes="Container">
-        <Grid RowDefinitions="50, 50, 50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
+        <Grid RowDefinitions="50, 50, 50, 50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
               ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: move camera horizontally
             </TextBlock>
             <TextBlock Grid.Row="1" Grid.Column="0">offset</TextBlock>
             <ToggleButton Grid.Row="1" Grid.Column="1" Name="OffsetToggle" />
-            <TextBlock Grid.Row="2" Grid.Column="0">distance</TextBlock>
-            <NumericUpDown Grid.Row="2" Grid.Column="1" Increment="0.1" Name="DistanceInput" />
-            <TextBlock Grid.Row="3" Grid.Column="0">end time</TextBlock>
-            <TextBox Grid.Row="3" Grid.Column="1" Name="EndTimeBox"
+            <TextBlock Grid.Row="2" Grid.Column="0">reverse</TextBlock>
+            <ToggleButton Grid.Row="2" Grid.Column="1" Name="ReverseToggle" />
+            <TextBlock Grid.Row="3" Grid.Column="0">distance</TextBlock>
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Increment="0.1" Name="DistanceInput" />
+            <TextBlock Grid.Row="4" Grid.Column="0">end time</TextBlock>
+            <TextBox Grid.Row="4" Grid.Column="1" Name="EndTimeBox"
                      LostFocus="EndTimeBoxLostFocus" />
-            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" 
+            <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" 
                         Height="50">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />

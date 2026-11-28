@@ -18,9 +18,9 @@ public partial class MessageDialog : BaseDialog
     
     public async Task ShowAsync()
     {
-        App.DialogIsOpen = true;
+        ++App.NumDialogsOpen;
         await base.ShowAsync();
-        App.DialogIsOpen = false;
+        --App.NumDialogsOpen;
     }
     
     private void ConfirmButtonClick(object? sender, RoutedEventArgs e)

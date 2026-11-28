@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -13,11 +14,13 @@ internal class PresetPositionAttribute : Attribute
 {
     public string Name { get; }
     public string InternalName { get; }
+    public Vector3D Position { get; }
     
-    internal PresetPositionAttribute(string name, string internalName)
+    internal PresetPositionAttribute(string name, string internalName, double x, double y, double z)
     {
         InternalName = internalName;
         Name = name;
+        Position = new Vector3D(x, y, z);
     }
 }
 
@@ -31,7 +34,12 @@ public static class PresetPositions
     public static string InternalName(this PresetPosition p)
     {
         return GetAttr(p)?.InternalName ?? Enum.GetName(p) ?? "";
-    }   
+    }
+
+    public static Vector3D Position(this PresetPosition p)
+    {
+        return GetAttr(p)?.Position ?? new Vector3D(0, 0, 0);
+    }
     
     private static PresetPositionAttribute? GetAttr(PresetPosition p)
     {
@@ -48,12 +56,12 @@ public static class PresetPositions
 
 public enum PresetPosition
 {
-    [PresetPosition("Left", "Left")] LEFT,
-    [PresetPosition("Right", "Right")] RIGHT,
-    [PresetPosition("Left Wide", "LeftWide")] LEFT_WIDE,
-    [PresetPosition("Right Wide", "RightWide")] RIGHT_WIDE,
-    [PresetPosition("Center Wide", "Wide")] CENTER_WIDE,
-    [PresetPosition("Reset to Default", "Reset")] RESET
+    [PresetPosition("Left", "Left", -5.5, 2, -6)] LEFT,
+    [PresetPosition("Right", "Right", 5.5, 2, -6)] RIGHT,
+    [PresetPosition("Left Wide", "LeftWide", -1, 2, -7.5)] LEFT_WIDE,
+    [PresetPosition("Right Wide", "RightWide", 1, 2, -7.5)] RIGHT_WIDE,
+    [PresetPosition("Center Wide", "Wide", 0, 2, -8)] CENTER_WIDE,
+    [PresetPosition("Reset to Default", "Reset", 0, 0, 0)] RESET
 }
 
 public class PositionSelectorBoxItem(PresetPosition position)
@@ -153,5 +161,46 @@ public class CameraPresetPositionEvent : UnanimatedEventBase
             $"Camera,{Time + Chart.Metadata.ChartOffset},{EndTime + Chart.Metadata.ChartOffset}," +
                 $"CameraTarget:{Position.InternalName()}" :
             $"Camera,{Time + Chart.Metadata.ChartOffset},CameraTarget:{Position.InternalName()}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "cpp",
+            $"{Time - startTime}",
+            $"{(int)Position}"
+        ];
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3 && chunks.Length != 4)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new CameraPresetPositionEvent
+            {
+                Time = long.Parse(chunks[1]),
+                Position = (PresetPosition)int.Parse(chunks[2])
+            };
+            if (chunks.Length == 4)
+            {
+                e.EndTime = long.Parse(chunks[3]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

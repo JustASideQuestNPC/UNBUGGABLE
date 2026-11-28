@@ -66,13 +66,24 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
 
         UnanimatedDefaultStageBox.SelectedIndex =
             (int)currentMetadata.UnanimatedConfig.DefaultStage;
+        
+        if (currentMetadata.UnanimatedConfig.DefaultStage.RequiredDlc() != "")
+        {
+            DefaultStageRequiresDlcAlertIcon.IsVisible = true;
+            DefaultStageRequiredDlcText.Text =
+                $"Requires DLC: {currentMetadata.UnanimatedConfig.DefaultStage.RequiredDlc()}";
+        }
+        else
+        {
+            DefaultStageRequiresDlcAlertIcon.IsVisible = false;
+        }
     }
     
     public async Task<Optional<Chart.MetadataContainer>> ShowAsync()
     {
-        App.DialogIsOpen = true;
+        ++App.NumDialogsOpen;
         var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
+        --App.NumDialogsOpen;
         return result;
     }
 
@@ -156,5 +167,24 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
     {
         UnanimatedConfigContainer.IsEnabled = UnanimatedToggle.IsChecked ?? false;
         UnanimatedConfigContainer.IsVisible = UnanimatedToggle.IsChecked ?? false;
+    }
+
+    private void DefaultStageChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e == null || e.AddedItems.Count == 0)
+        {
+            return;
+        }
+
+        var newStage = ((StageSelectorBoxItem)UnanimatedDefaultStageBox.SelectionBoxItem).Stage;
+        if (newStage.RequiredDlc() != "")
+        {
+            DefaultStageRequiresDlcAlertIcon.IsVisible = true;
+            DefaultStageRequiredDlcText.Text = $"Requires DLC: {newStage.RequiredDlc()}";
+        }
+        else
+        {
+            DefaultStageRequiresDlcAlertIcon.IsVisible = false;
+        }
     }
 }

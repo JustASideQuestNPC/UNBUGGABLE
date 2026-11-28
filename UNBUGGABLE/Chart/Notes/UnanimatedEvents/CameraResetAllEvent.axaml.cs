@@ -1,4 +1,6 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -72,5 +74,44 @@ public class CameraResetAllEvent : UnanimatedEventBase
             $"Camera,{Time + Chart.Metadata.ChartOffset},{EndTime + Chart.Metadata.ChartOffset}," +
                 $"Reset" :
             $"Camera,{Time + Chart.Metadata.ChartOffset},Reset";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "cra",
+            $"{Time - startTime}",
+        ];
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 2 && chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new CameraResetAllEvent
+            {
+                Time = long.Parse(chunks[1]),
+            };
+            if (chunks.Length == 3)
+            {
+                e.EndTime = long.Parse(chunks[2]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

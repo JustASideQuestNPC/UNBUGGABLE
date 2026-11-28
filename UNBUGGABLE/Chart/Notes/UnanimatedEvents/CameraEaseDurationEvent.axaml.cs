@@ -1,4 +1,6 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -62,5 +64,37 @@ public class CameraEaseDurationEvent : UnanimatedEventBase
     public override string ToEventString()
     {
         return $"Camera,{Time + Chart.Metadata.ChartOffset},EaseTime:{Duration}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "ced",
+            $"{Time - startTime}",
+            $"{Duration}"
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new CameraEaseDurationEvent
+            {
+                Time = long.Parse(chunks[1]),
+                Duration = long.Parse(chunks[2])
+            };
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

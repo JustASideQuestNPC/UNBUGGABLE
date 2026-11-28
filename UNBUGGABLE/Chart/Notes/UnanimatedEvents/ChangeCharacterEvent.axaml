@@ -25,7 +25,7 @@
                 <materialIcons:MaterialIcon IconSize="22" Kind="AlertOutline"
                                             Name="PrimaryRequiresDlcAlertIcon">
                     <ToolTip.Tip>
-                        <TextBlock>This character requires DLC</TextBlock>
+                        <TextBlock Name="PrimaryRequiredDlcText" />
                     </ToolTip.Tip>
                 </materialIcons:MaterialIcon>
             </StackPanel>
@@ -41,7 +41,7 @@
                 <materialIcons:MaterialIcon IconSize="22" Kind="AlertOutline"
                                             Name="AssistRequiresDlcAlertIcon">
                     <ToolTip.Tip>
-                        <TextBlock>This character requires DLC</TextBlock>
+                        <TextBlock Name="AssistRequiredDlcText" />
                     </ToolTip.Tip>
                 </materialIcons:MaterialIcon>
             </StackPanel>

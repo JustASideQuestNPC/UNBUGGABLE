@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TagLib.Flac;
 using UNBUGGABLE;
 using UNBUGGABLE.ConfigParser;
 using UNBUGGABLE.Input;
@@ -102,7 +103,7 @@ public class NoteViewer : Control
     private static double _visibleRangeStart;
     private static double _visibleRangeEnd;
     private static double _scaledPixelsPerMs;
-
+    
     public static void UpdateStyles()
     {
         UpdateNoteColumnPositions();
@@ -298,7 +299,9 @@ public class NoteViewer : Control
 
         if (_cameraLaneX > left && _cameraLaneX < right)
         {
+            // unanimated and camera notes share the same visual lane
             lanes.Add(NoteLane.CAMERA);
+            lanes.Add(NoteLane.UNANIMATED);
         }
 
         if (left < 150)
@@ -439,7 +442,13 @@ public class NoteViewer : Control
                             _previewStartLineStyle, _previewStartArrowScale);
         }
         
-        foreach (var note in Chart.NonMarkerNotes)
+        // always render unanimated events last so they appear on top of camera changes
+        foreach (var note in Chart.RealNotes)
+        {
+            note.Render(dc, ChartBuilder.ChartBuilder.SelectedNotes.Contains(note));
+        }
+        
+        foreach (var note in Chart.UnanimatedEvents)
         {
             note.Render(dc, ChartBuilder.ChartBuilder.SelectedNotes.Contains(note));
         }
@@ -451,9 +460,12 @@ public class NoteViewer : Control
             var startY = TimeToScreenCoords(ChartBuilder.ChartBuilder.MouseDragStartTime);
             var top = Math.Min(startY, ChartBuilder.ChartBuilder.MousePosition.Y);
             var bottom = Math.Max(startY, ChartBuilder.ChartBuilder.MousePosition.Y);
-            var left = Math.Min(ChartBuilder.ChartBuilder.MouseDragStart.Value.X, ChartBuilder.ChartBuilder.MousePosition.X);
-            var right = Math.Max(ChartBuilder.ChartBuilder.MouseDragStart.Value.X, ChartBuilder.ChartBuilder.MousePosition.X);
-            dc.DrawRectangle(ChartBuilder.ChartBuilder.RightMouseDrag ? _deleteDragBrush : _selectDragBrush,
+            var left = Math.Min(ChartBuilder.ChartBuilder.MouseDragStart.Value.X,
+                                ChartBuilder.ChartBuilder.MousePosition.X);
+            var right = Math.Max(ChartBuilder.ChartBuilder.MouseDragStart.Value.X,
+                                 ChartBuilder.ChartBuilder.MousePosition.X);
+            dc.DrawRectangle(ChartBuilder.ChartBuilder.RightMouseDrag ? _deleteDragBrush :
+                                 _selectDragBrush,
                              null, new Rect(left, top, right - left, bottom - top));
         }
 
@@ -472,65 +484,63 @@ public class NoteViewer : Control
 
     public static async Task<bool> CheckForEditByMouse(bool rightClick)
     {
-        if (ChartBuilder.ChartBuilder.MousePosition.X > 150)
+        if (ChartBuilder.ChartBuilder.MousePosition.X < 150)
         {
-            return false;
-        }
-        
-        BpmRegion? hoveredBpmRegion = null;
-        foreach (var bpmRegion in Chart.BpmRegions)
-        {
-            var rangeStart = TimeToScreenCoords(bpmRegion.StartTime) - 25;
-            var rangeEnd = TimeToScreenCoords(bpmRegion.StartTime) + 25;
-            if (ChartBuilder.ChartBuilder.MousePosition.Y > rangeStart &&
-                ChartBuilder.ChartBuilder.MousePosition.Y < rangeEnd)
+            BpmRegion? hoveredBpmRegion = null;
+            foreach (var bpmRegion in Chart.BpmRegions)
             {
-                hoveredBpmRegion = bpmRegion;
-                break;
-            }
-        }
-
-        if (hoveredBpmRegion != null)
-        {
-            if (rightClick)
-            {
-                if (hoveredBpmRegion != Chart.BpmRegions[0])
+                var rangeStart = TimeToScreenCoords(bpmRegion.StartTime) - 25;
+                var rangeEnd = TimeToScreenCoords(bpmRegion.StartTime) + 25;
+                if (ChartBuilder.ChartBuilder.MousePosition.Y > rangeStart &&
+                    ChartBuilder.ChartBuilder.MousePosition.Y < rangeEnd)
                 {
-                    ChartBuilder.ChartBuilder.DeleteBpmRegion(hoveredBpmRegion);
+                    hoveredBpmRegion = bpmRegion;
+                    break;
+                }
+            }
+
+            if (hoveredBpmRegion != null)
+            {
+                if (rightClick)
+                {
+                    if (hoveredBpmRegion != Chart.BpmRegions[0])
+                    {
+                        ChartBuilder.ChartBuilder.DeleteBpmRegion(hoveredBpmRegion);
+                        return true;
+                    }
+                }
+                else
+                {
+                    await ChartBuilder.ChartBuilder.EditBpmRegion(hoveredBpmRegion);
                     return true;
                 }
             }
-            else
+        
+            Chart.Label? hoveredLabel = null;
+            foreach (var label in Chart.Labels)
             {
-                await ChartBuilder.ChartBuilder.EditBpmRegion(hoveredBpmRegion);
+                var rangeStart = TimeToScreenCoords(label.Time - Chart.Metadata.ChartOffset) - 25;
+                var rangeEnd = TimeToScreenCoords(label.Time - Chart.Metadata.ChartOffset) + 25;
+                if (ChartBuilder.ChartBuilder.MousePosition.Y > rangeStart &&
+                    ChartBuilder.ChartBuilder.MousePosition.Y < rangeEnd)
+                {
+                    hoveredLabel = label;
+                    break;
+                }
+            }
+
+            if (hoveredLabel != null)
+            {
+                if (rightClick)
+                {
+                    ChartBuilder.ChartBuilder.DeleteLabel(hoveredLabel);
+                }
+                else
+                {
+                    await ChartBuilder.ChartBuilder.EditLabel(hoveredLabel);
+                }
                 return true;
             }
-        }
-        
-        Chart.Label? hoveredLabel = null;
-        foreach (var label in Chart.Labels)
-        {
-            var rangeStart = TimeToScreenCoords(label.Time - Chart.Metadata.ChartOffset) - 25;
-            var rangeEnd = TimeToScreenCoords(label.Time - Chart.Metadata.ChartOffset) + 25;
-            if (ChartBuilder.ChartBuilder.MousePosition.Y > rangeStart &&
-                ChartBuilder.ChartBuilder.MousePosition.Y < rangeEnd)
-            {
-                hoveredLabel = label;
-                break;
-            }
-        }
-
-        if (hoveredLabel != null)
-        {
-            if (rightClick)
-            {
-                ChartBuilder.ChartBuilder.DeleteLabel(hoveredLabel);
-            }
-            else
-            {
-                await ChartBuilder.ChartBuilder.EditLabel(hoveredLabel);
-            }
-            return true;
         }
 
         return false;
@@ -665,7 +675,7 @@ public class NoteViewer : Control
     {
         var scale = ViewerHeight / Chart.Length;
 
-        foreach (var note in Chart.NonMarkerNotes)
+        foreach (var note in Chart.RealNotes)
         {
             var x = note.Lane switch
             {
@@ -716,7 +726,7 @@ public class NoteViewer : Control
         var labelPen = new Pen(_labelStyle.Color, 3);
         foreach (var label in Chart.Labels)
         {
-            var y = label.Time * scale;
+            var y = (label.Time - Chart.Metadata.ChartOffset) * scale;
             dc.DrawLine(labelPen, new Point(560, y), new Point(620, y));
         }
         

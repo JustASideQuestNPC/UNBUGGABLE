@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -10,10 +12,12 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
 public partial class CameraCustomPositionEventDialog : UnanimatedEventBaseDialog
 {
+    public long NewEndTime { get; private set; }
     public bool NewOffset => OffsetToggle.IsChecked ?? false;
     public bool NewUseStart => UseStartToggleButton.IsChecked ?? false;
     public bool NewInstant => InstantToggle.IsChecked ?? false;
-
+    public bool NewReverse => ReverseToggle.IsChecked ?? false;
+    
     public Vector3D NewPosition => new((double)(XInput.Value ?? 0), (double)(YInput.Value ?? 0),
                                        (double)(ZInput.Value ?? 0));
     
@@ -21,15 +25,21 @@ public partial class CameraCustomPositionEventDialog : UnanimatedEventBaseDialog
                                             (double)(StartYInput.Value ?? 0),
                                             (double)(StartZInput.Value ?? 0));
     
-    public CameraCustomPositionEventDialog(bool offset, bool useStart, bool instant,
-        Vector3D position, Vector3D startPosition)
+    private long _startTime;
+    
+    public CameraCustomPositionEventDialog(long startTime, long endTime, bool offset, bool useStart,
+        bool instant, bool reverse, Vector3D position, Vector3D startPosition)
     {
         InitializeComponent();
+        _startTime = startTime;
+        NewEndTime = endTime;
+        EndTimeBox.Text = endTime.ToString();
         OffsetToggle.IsChecked = offset;
         UseStartToggleButton.IsChecked = useStart;
         StartPointContainer.IsVisible = useStart;
         StartPointContainer.IsEnabled = useStart;
         InstantToggle.IsChecked = instant;
+        ReverseToggle.IsChecked = reverse;
         
         XInput.Value = (decimal)position.X;
         YInput.Value = (decimal)position.Y;
@@ -44,6 +54,29 @@ public partial class CameraCustomPositionEventDialog : UnanimatedEventBaseDialog
         StartPointContainer.IsVisible = UseStartToggleButton.IsChecked ?? false;
         StartPointContainer.IsEnabled = UseStartToggleButton.IsChecked ?? false;
     }
+    
+    private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(EndTimeBox.Text) &&
+            long.TryParse(EndTimeBox.Text, out var endTime))
+        {
+            if (endTime > _startTime)
+            {
+                NewEndTime = endTime;
+                EndTimeBox.Text = endTime.ToString();
+            }
+            else if (endTime == 0)
+            {
+                NewEndTime = _startTime;
+                EndTimeBox.Text = _startTime.ToString();
+            }
+        }
+        else
+        {
+            NewEndTime = _startTime;
+            EndTimeBox.Text = _startTime.ToString();
+        }
+    }
 }
 
 public class CameraCustomPositionEvent : UnanimatedEventBase
@@ -51,30 +84,36 @@ public class CameraCustomPositionEvent : UnanimatedEventBase
     public override EventType EventType => EventType.CAMERA_CUSTOM_POSITION;
     
     public bool Offset { get; set; }
-    public Vector3D Position { get; set; }
-    public Vector3D StartPosition { get; set; }
+    // these default to the preset CenterWide
+    public Vector3D Position { get; set; } = new(0, 2, -8);
+    public Vector3D StartPosition { get; set; } = new(0, 2, -8);
     public bool UseStart { get; set; }
+    public bool Reverse { get; set; }
     public new bool Instant { get; set; }
     
     // camera resets have nothing to edit, so this always returns null after initialization to
     // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new CameraCustomPositionEventDialog(Offset, UseStart, Instant, Position,
+        var editDialog = new CameraCustomPositionEventDialog(Time, EndTime, Offset, UseStart,
+                                                             Instant, Reverse, Position,
                                                              StartPosition);
         var result = await editDialog.ShowAsync();
         if (result is { HasValue: true, Value: true } &&
             (editDialog.NewOffset != Offset || editDialog.NewUseStart != UseStart ||
-             editDialog.NewInstant != Instant || !editDialog.NewPosition.Equals(Position) ||
+             editDialog.NewInstant != Instant || editDialog.NewReverse != Reverse ||
+             editDialog.NewEndTime != EndTime || !editDialog.NewPosition.Equals(Position) ||
              !editDialog.NewStartPosition.Equals(StartPosition) || isNew))
         {
             return new CameraCustomPositionEvent
             {
                 Time = Time,
+                EndTime = editDialog.NewEndTime,
                 Offset = editDialog.NewOffset,
                 Position = editDialog.NewPosition,
                 UseStart = editDialog.NewUseStart,
                 Instant = editDialog.NewInstant,
+                Reverse = editDialog.NewReverse,
                 StartPosition = editDialog.NewStartPosition
             };
         }
@@ -84,18 +123,80 @@ public class CameraCustomPositionEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        var eventString = $"Camera,{Time + Chart.Metadata.ChartOffset},";
-        eventString += Offset ? "CustomCameraOffset," : "CustomCameraTarget,";
+        var eventString = EndTime > Time ?
+            $"Camera,{Time + Chart.Metadata.ChartOffset},{EndTime + Chart.Metadata.ChartOffset}," :
+            $"Camera,{Time + Chart.Metadata.ChartOffset},";
+        eventString += Offset ? "CustomCameraOffset:" : "CustomCameraTarget:";
         eventString += $"{Position.X}:{Position.Y}:{Position.Z}";
+        if (Reverse)
+        {
+            eventString += ":Reverse";
+        }
         if (Instant)
         {
             eventString += ":Instant";
         }
-
         if (UseStart)
         {
             eventString += $":StartPoint:{StartPosition.X}:{StartPosition.Y}:{StartPosition.Z}";
         }
         return eventString;
+    }
+
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "ccp",
+            $"{Time - startTime}",
+            $"{EndTime - startTime}",
+            Offset ? "1" : "0",
+            $"{Position.X}:{Position.Y}:{Position.Z}",
+            Instant ? "1" : "0",
+            Reverse ? "1" : "0"
+        ];
+        if (UseStart)
+        {
+            chunks.Add($"{StartPosition.X}:{StartPosition.Y}:{StartPosition.Z}");
+        }
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 7 && chunks.Length != 8)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new CameraCustomPositionEvent
+            {
+                Time = long.Parse(chunks[1]),
+                EndTime = long.Parse(chunks[2]),
+                Offset = chunks[3] == "1",
+                Position = new Vector3D(double.Parse(chunks[4].Split(':')[0]),
+                                        double.Parse(chunks[4].Split(':')[1]), 
+                                        double.Parse(chunks[4].Split(':')[2])),
+                Instant = chunks[5] == "1",
+                Reverse = chunks[6] == "1",
+                UseStart = chunks.Length == 8
+            };
+            
+            if (chunks.Length == 8)
+            {
+
+                e.StartPosition = new Vector3D(double.Parse(chunks[7].Split(':')[0]),
+                                               double.Parse(chunks[7].Split(':')[1]),
+                                               double.Parse(chunks[7].Split(':')[2]));
+            }
+
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

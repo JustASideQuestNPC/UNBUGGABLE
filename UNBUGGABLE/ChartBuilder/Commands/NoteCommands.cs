@@ -7,7 +7,7 @@ using UNBUGGABLE.Notes;
 
 namespace UNBUGGABLE.ChartBuilder.Commands;
 
-public class AddNotesCommand(List<NoteBase> notes) : ICommand
+public class AddNotesCommand(List<NoteBase> notes, bool allowAutoSelect = true) : ICommand
 {
     public string Name => "Add Notes";
     
@@ -21,7 +21,7 @@ public class AddNotesCommand(List<NoteBase> notes) : ICommand
             Chart.AddNote(note);
         }
 
-        if (Config.Settings.AutoSelectBehavior == "all")
+        if (Config.Settings.AutoSelectBehavior == "all" && allowAutoSelect)
         {
             ChartBuilder.SelectedNotes = [..notes];
         }
@@ -51,6 +51,22 @@ public class PasteNotesCommand : ICommand
     
     public PasteNotesCommand(List<NoteBase> notes)
     {
+        // if we only pasted unanimated events, don't remove notes and stack unanimated events
+        if (notes.All(n => n.Type is NoteType.UNANIMATED_EVENT_GROUP))
+        {
+            _addedNotes = [];
+            foreach (var note in notes)
+            {
+                var existingNote = Chart.GetNote(note.Time, note.Lane);
+                if (existingNote == null)
+                {
+                    _addedNotes.Add(note);
+                }
+            }
+
+            return;
+        }
+        
         switch (Config.Settings.PasteBehavior)
         {
             case "region":

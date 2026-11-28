@@ -128,22 +128,22 @@ public static class Utils
         return split.Count > 1 ? string.Join("+", split[..^1]) + "+" + primaryKey : primaryKey;
     }
 
-    public static async Task<Stream?> TryWaitForFileStream(string path)
+    public static string EscapeString(string str)
     {
-        var attempts = 10; // waits for 1 full second
-        while (attempts-- > 0)
-        {
-            try
-            {
-                return File.Open(path, FileMode.Create, FileAccess.Write, FileShare.None);
-            }
-            catch (IOException)
-            {
-                Trace.WriteLine($"Could not open file {path} for writing. Retrying...");
-                await Task.Delay(100);
-            }
-        }
-
-        return null;
+        return str.Replace("\\n", "\n")
+                  .Replace("\\r", "\r")
+                  .Replace("\\t", "\t");
+    }
+    
+    public static string UnescapeString(string str)
+    {
+        return str.Replace("\n", "\\n")
+                  .Replace("\r", "\\r")
+                  .Replace("\t", "\\t");
+    }
+    
+    public static string TruncateString(string str, int maxLength)
+    {
+        return str.Length > maxLength ? str[..maxLength] + "..." : str;
     }
 }

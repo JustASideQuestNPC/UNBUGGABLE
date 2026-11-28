@@ -65,13 +65,22 @@
                 <ToggleButton Grid.Row="0" Grid.Column="1"
                               Name="UnanimatedShowBackgroundVideoToggle" />
                 <TextBlock Grid.Row="1" Grid.Column="0">default stage</TextBlock>
-                <ComboBox Grid.Row="1" Grid.Column="1" Width="400" Name="UnanimatedDefaultStageBox">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="changeStageTrigger:StageSelectorBoxItem">
-                            <TextBlock Text="{Binding Name}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="20">
+                    <ComboBox Width="350" Name="UnanimatedDefaultStageBox"
+                              SelectionChanged="DefaultStageChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="changeStageTrigger:StageSelectorBoxItem">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <materialIcons:MaterialIcon IconSize="24" Kind="AlertOutline"
+                                                Name="DefaultStageRequiresDlcAlertIcon">
+                        <ToolTip.Tip>
+                            <TextBlock Name="DefaultStageRequiredDlcText" />
+                        </ToolTip.Tip>
+                    </materialIcons:MaterialIcon>
+                </StackPanel>
             </Grid>
             
             <StackPanel Grid.Row="11" Grid.Column="0" Orientation="Horizontal">

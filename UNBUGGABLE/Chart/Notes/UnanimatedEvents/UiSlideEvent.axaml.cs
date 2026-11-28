@@ -51,7 +51,7 @@ public enum SlideState
     [SlideState("out")] OUT,
 }
 
-public partial class UiSlideEventDialog : BaseDialog<bool>
+public partial class UiSlideEventDialog : UnanimatedEventBaseDialog
 {
     public long NewEndTime { get; private set; }
     public Dictionary<string, SlideState> NewSlideStates { get; set; } = new();
@@ -65,6 +65,8 @@ public partial class UiSlideEventDialog : BaseDialog<bool>
         _startTime = startTime;
         NewEndTime = endTime;
         NewSlideStates = slideStates;
+        
+        EndTimeBox.Text = endTime.ToString();
 
         OverlayToggleText.Text = slideStates.TryGetValue("AllOverlayUI", out var value) ?
             value.Name() : "none";
@@ -82,24 +84,6 @@ public partial class UiSlideEventDialog : BaseDialog<bool>
             value.Name() : "none";
         SpeedLinesToggleText.Text = slideStates.TryGetValue("SpeedLines", out value) ?
             value.Name() : "none";
-    }
-    
-    public async Task<Optional<bool>> ShowAsync()
-    {
-        App.DialogIsOpen = true;
-        var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
-        return result;
-    }
-    
-    protected void ConfirmButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(true);
-    }
-    
-    protected void CancelButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(false);
     }
     
     private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -231,6 +215,58 @@ public class UiSlideEvent : UnanimatedEventBase
             lines.Add(lineStart + "SlideOut:" + string.Join('|', slideOutElements));
         }
         
-        return string.Join('\n', lines);
+        return string.Join("\r\n", lines);
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "usl",
+            $"{Time - startTime}",
+        ];
+
+        List<int> elementStates = [];
+        foreach (var name in UiElementNames)
+        {
+            elementStates.Add((int)SlideStates[name]);
+        }
+        chunks.Add(string.Join(',', elementStates));
+        
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 10 && chunks.Length != 11)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new UiSlideEvent
+            {
+                Time = long.Parse(chunks[1]),
+            };
+            if (chunks.Length == 11)
+            {
+                e.EndTime = long.Parse(chunks[10]);
+            }
+            for (var i = 0; i < UiElementNames.Count; i++)
+            {
+                e.SlideStates[UiElementNames[i]] = (SlideState)int.Parse(chunks[i + 2]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

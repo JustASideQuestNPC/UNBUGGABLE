@@ -11,7 +11,7 @@ using UNBUGGABLE.Views;
 
 namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
-public partial class GameplayMotionEventDialog : BaseDialog<bool>
+public partial class GameplayMotionEventDialog : UnanimatedEventBaseDialog
 {
     public bool NewScreenShake => ScreenShakeToggle.IsChecked ?? false;
     public bool NewRotation => RotationToggle.IsChecked ?? false;
@@ -24,37 +24,21 @@ public partial class GameplayMotionEventDialog : BaseDialog<bool>
         RotationToggle.IsChecked = rotation;
         ZoomToggle.IsChecked = zoom;
     }
-    
-    public async Task<Optional<bool>> ShowAsync()
-    {
-        App.DialogIsOpen = true;
-        var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
-        return result;
-    }
-    
-    protected void ConfirmButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(true);
-    }
-    
-    protected void CancelButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(false);
-    }
 }
 
 public class GameplayMotionEvent : UnanimatedEventBase
 {
     public override EventType EventType => EventType.GAMEPLAY_MOTION;
     
-    public bool ScreenShake { get; set; }
-    public bool Rotation { get; set; }
-    public bool Zoom { get; set; }
+    // these start null to avoid issues when parsing events from file
+    public bool? ScreenShake { get; set; }
+    public bool? Rotation { get; set; }
+    public bool? Zoom { get; set; }
     
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new GameplayMotionEventDialog(ScreenShake, Rotation, Zoom);
+        var editDialog = new GameplayMotionEventDialog(ScreenShake ?? false, Rotation ?? false,
+                                                       Zoom ?? false);
         var result = await editDialog.ShowAsync();
         if (result is { HasValue: true, Value: true } &&
             (editDialog.NewScreenShake != ScreenShake || editDialog.NewRotation != Rotation ||
@@ -74,8 +58,48 @@ public class GameplayMotionEvent : UnanimatedEventBase
 
     public override string ToEventString()
     {
-        return $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:{ScreenShake}\n" +
-               $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:{Rotation}\n" +
-               $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:{Zoom}";
+        var screenShake = $"{ScreenShake ?? false}";
+        var screenRot = $"{Rotation ?? false}";
+        var screenZoom = $"{Zoom ?? false}";
+        
+        return $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:{screenShake}\r\n" +
+               $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:{screenRot}\r\n" +
+               $"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:{screenZoom}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "gpm",
+            $"{Time - startTime}",
+            (ScreenShake ?? false ? "1" : "0") + (Rotation ?? false ? "1" : "0") +
+            (Zoom ?? false ? "1" : "0")
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new GameplayMotionEvent
+            {
+                Time = long.Parse(chunks[1]),
+                ScreenShake = chunks[2][0] == '1',
+                Rotation = chunks[2][1] == '1',
+                Zoom = chunks[2][2] == '1'
+            };
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

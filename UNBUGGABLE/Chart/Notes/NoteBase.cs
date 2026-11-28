@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Media;
 using UNBUGGABLE.ConfigParser;
+using UNBUGGABLE.Notes.UnanimatedEvents;
 using UNBUGGABLE.Views;
 
 namespace UNBUGGABLE.Notes;
@@ -23,7 +24,7 @@ public enum NoteType
     CAMERA_ZOOM,
     CAMERA_INSTANT,
     CAMERA_SWAP_AND_ZOOM,
-    UNANIMATED_EVENT,
+    UNANIMATED_EVENT_GROUP,
     COP_SINGLE,
     COP_HOLD,
     COP_MASH,
@@ -36,7 +37,8 @@ public enum NoteLane
     BOTTOM,
     CENTER,
     CAMERA,
-    MARKER
+    MARKER,
+    UNANIMATED
 }
 
 public class NoteFlags(bool c, bool f, bool w, bool n = false)
@@ -294,6 +296,14 @@ public abstract partial class NoteBase
     public static NoteBase? FromCopyPasteString(string copyPasteString, long startTime)
     {
         var rawChunks = copyPasteString.Split(',').ToList();
+        
+        // all unanimated events start with a 2-3 letter code indicating their type
+        if (!long.TryParse(rawChunks[0], out _))
+        {
+            var e = UnanimatedEventGroup.FromCopyPasteString(copyPasteString, startTime);
+            return e;
+        }
+        
         List<long> chunks = [];
         foreach (var chunk in rawChunks)
         {

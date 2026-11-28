@@ -213,6 +213,18 @@
                                                Text="{Binding Cop4State}" />
                                 </Grid>
                             </StackPanel>
+                            
+                            <StackPanel Orientation="Vertical" Spacing="0">
+                                <TextBlock Classes="QuickInfoNames">camera position</TextBlock>
+                                <TextBlock Classes="QuickInfoValues"
+                                           Text="{Binding CameraPositionText}" />
+                            </StackPanel>
+                            
+                            <StackPanel Orientation="Vertical" Spacing="0">
+                                <TextBlock Classes="QuickInfoNames">camera rotation</TextBlock>
+                                <TextBlock Classes="QuickInfoValues"
+                                           Text="{Binding CameraAngleText}" />
+                            </StackPanel>
                         </StackPanel>
                         
                         <StackPanel Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
@@ -257,6 +269,12 @@
                                 <TextBlock Classes="QuickInfoNames">breakpoint</TextBlock>
                                 <TextBlock Classes="QuickInfoValues"
                                            Text="{Binding BreakpointTimeText}" />
+                            </StackPanel>
+                            
+                            <StackPanel Orientation="Vertical" Spacing="0">
+                                <TextBlock Classes="QuickInfoNames">current stage</TextBlock>
+                                <TextBlock Classes="QuickInfoValues"
+                                           Text="{Binding StageNameText}" />
                             </StackPanel>
                         </StackPanel>
                         
@@ -334,15 +352,16 @@
                     </Border>
                     
                     <!-- Note Placement -->
-                    <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" 
+                    <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2"
+                            VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                             BorderBrush="{DynamicResource NoteViewer.OutlineColor}"
                             BorderThickness="{DynamicResource NoteViewer.OutlineThickness}"
-                            CornerRadius="{DynamicResource NoteViewer.CornerRadius}"
-                            PointerMoved="OnNoteViewerPointerMove"
-                            PointerPressed="OnNoteViewerPointerPress"
-                            PointerReleased="OnNoteViewerPointerRelease">
+                            CornerRadius="{DynamicResource NoteViewer.CornerRadius}">
                         <!-- <TextBlock Classes="PanelDescription">note placement</TextBlock> -->
-                        <views:NoteViewer Name="NoteViewer" />
+                        <views:NoteViewer Name="NoteViewer"
+                                          PointerMoved="OnNoteViewerPointerMove"
+                                          PointerPressed="OnNoteViewerPointerPress"
+                                          PointerReleased="OnNoteViewerPointerRelease" />
                     </Border>
                     
                     <views:DebugOverlay Name="DebugOverlay" Grid.Row="0" Grid.Column="0"

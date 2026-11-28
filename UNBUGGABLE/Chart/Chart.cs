@@ -117,7 +117,7 @@ public static partial class Chart
                     - Unanimated:
                         - Enabled: {UnanimatedConfig.Enabled}
                         - Show background video: {UnanimatedConfig.ShowBackgroundVideo}
-                        - Default stage: {UnanimatedConfig.DefaultStage.Name()}
+                        - Default stage: {UnanimatedConfig.DefaultStage.DisplayName()}
                     """;
         }
     }
@@ -130,7 +130,7 @@ public static partial class Chart
         [JsonPropertyName("FlavorText")]
         public string FlavorText { get; set; } = "";
         
-        [JsonPropertyName("CoverArtist")]
+        [JsonPropertyName("CoverArt")]
         public string CoverArtistName { get; set; } = "";
     }
     
@@ -148,15 +148,23 @@ public static partial class Chart
 
     private static List<NoteBase> _notes = [];
     /// <summary>
-    /// All notes in the chart, including markers.
+    /// All notes in the chart, including markers and UNANIMATED events.
     /// </summary>
     public static ReadOnlyCollection<NoteBase> Notes => _notes.AsReadOnly();
 
-    public static ReadOnlyCollection<NoteBase> NonMarkerNotes =>
-        _notes.Where(n => n is not MarkerNote).ToList().AsReadOnly();
+    /// <summary>
+    /// All notes that become actual in-game notes. This list doesn't contain markers (which are
+    /// only used by UNBUGGABLE) or UNANIMATED events (which go in the <c>Events</c> section
+    /// of the chart file).
+    /// </summary>
+    public static ReadOnlyCollection<NoteBase> RealNotes =>
+        _notes.Where(n => n is not MarkerNote and not UnanimatedEventGroup).ToList().AsReadOnly();
     
     public static ReadOnlyCollection<NoteBase> MarkerNotes =>
         _notes.Where(n => n is MarkerNote).ToList().AsReadOnly();
+
+    public static ReadOnlyCollection<NoteBase> UnanimatedEvents =>
+        _notes.Where(n => n is UnanimatedEventGroup).ToList().AsReadOnly();
     
     private static List<BpmRegion> _bpmRegions = [];
     public static ReadOnlyCollection<BpmRegion> BpmRegions => _bpmRegions.AsReadOnly();
@@ -669,6 +677,12 @@ public static partial class Chart
         }
     }
 
+    public static void MoveToTime(double time)
+    {
+        CurrentTimeRaw = time;
+        SetTimeToNearestSnap();
+    }
+
     /// <summary>
     /// Called once per tick, used to update chart time and play hit sounds.
     /// </summary>
@@ -839,11 +853,16 @@ public static partial class Chart
             return (false, "file not found");
         }
         
-        var errorFileName = $"logs/_load_failure_[{Path.GetFileName(path)}].log";
+        
+        var fullPath = Path.GetFullPath(path);
+        var folderPath = fullPath[..fullPath.LastIndexOf(Path.DirectorySeparatorChar)];
+        var lastFolder = folderPath[(folderPath.LastIndexOf(Path.DirectorySeparatorChar) + 1)..];
+        
+        var errorFileName =
+            $"logs/_load_failure_[{lastFolder} - {Path.GetFileName(path)}].log";
         var errorFilePath = Path.Combine(Environment.CurrentDirectory, errorFileName);
         
-        var dirName = Path.GetFullPath(path);
-        var folderPath = dirName[..dirName.LastIndexOf('\\')];
+        Logger.Debug(folderPath);
         var chartData = (await File.ReadAllTextAsync(path)).Split("\n");
         string? audioPath = null;
         (double, int, double, int)? lastEditorState = null;
@@ -949,18 +968,41 @@ public static partial class Chart
 
                     Metadata.PreviewStartTime = previewStart;
                     
-                    // see??? do you see how easy it would be to make the official editor save star
-                    // charts correctly??? why would you not do this???
-                    Metadata.DifficultySlot =
-                        DifficultySlotRegex().Match(path).Groups[1].Value switch
+                    // first check the entire filename to account for short filenames
+                    var filename = Path.GetFileName(path);
+                    filename = filename[..filename.IndexOf('.')];
+                    switch (filename.ToLower())
                     {
-                        "Beginner" => DifficultySlot.BEGINNER,
-                        "Easy" => DifficultySlot.NORMAL,
-                        "Normal" => DifficultySlot.HARD,
-                        "Hard" => DifficultySlot.EXPERT,
-                        "UNBEATABLE" => DifficultySlot.UNBEATABLE,
-                        _ => DifficultySlot.STAR
-                    };
+                        case "beginner":
+                            Metadata.DifficultySlot = DifficultySlot.BEGINNER;
+                            break;
+                        case "easy":
+                            Metadata.DifficultySlot = DifficultySlot.NORMAL;
+                            break;
+                        case "normal":
+                            Metadata.DifficultySlot = DifficultySlot.HARD;
+                            break;
+                        case "hard":
+                            Metadata.DifficultySlot = DifficultySlot.EXPERT;
+                            break;
+                        case "unbeatable":
+                            Metadata.DifficultySlot = DifficultySlot.UNBEATABLE;
+                            break;
+                        default:
+                            // see??? do you see how easy it would be to make the official editor
+                            // save star charts correctly??? why would you not do this???
+                            Metadata.DifficultySlot =
+                                DifficultySlotRegex().Match(path).Groups[1].Value.ToLower() switch
+                                {
+                                    "beginner" => DifficultySlot.BEGINNER,
+                                    "easy" => DifficultySlot.NORMAL,
+                                    "normal" => DifficultySlot.HARD,
+                                    "hard" => DifficultySlot.EXPERT,
+                                    "unbeatable" => DifficultySlot.UNBEATABLE,
+                                    _ => DifficultySlot.STAR
+                                };
+                            break;
+                    }
                     break;
                 case "[Events]":
                     if (hasEvents)
@@ -1155,6 +1197,8 @@ public static partial class Chart
             UnsavedChanges = false;
             UserData.LastOpenedChartFile = path;
 
+            Metadata.PreviewStartTime = previewStart;
+
             // last editor state never makes the load fail (and the data for it may not even exist)
             if (lastEditorState != null)
             {
@@ -1194,17 +1238,18 @@ public static partial class Chart
             
             // apply offset to unanimated events -- this can't be done when parsing them because the
             // offset is in the timing points which come after events in the chart file
-            foreach (var e in NonMarkerNotes.Where(n => n.Type == NoteType.UNANIMATED_EVENT))
+            foreach (var e in UnanimatedEvents)
             {
                 e.Time -= Metadata.ChartOffset;
                 e.EndTime -= Metadata.ChartOffset;
-                if (((UnanimatedEventBase)e).EventType == EventType.EVENT_GROUP)
+                if (e is UnanimatedEventGroup group)
                 {
-                    foreach (var grouped in ((EventGroup)e).Events)
+                    foreach (var grouped in group.Events)
                     {
                         grouped.Time -= Metadata.ChartOffset;
                         grouped.EndTime -= Metadata.ChartOffset;
                     }
+                    group.UpdateEndTime();
                 }
             }
             
@@ -1252,18 +1297,17 @@ public static partial class Chart
         InputManager.ResetInputStates();
         IsSaving = true;
 
-        await using var stream = await Utils.TryWaitForFileStream(path);
-        if (stream == null)
-        {
-            Logger.Error("Failed to open file for writing.");
-            return false;
-        }
-        
-        var writer = new StreamWriter(stream, new UTF8Encoding(true));
+        var builder = new StringBuilder();
+        await using var writer = new StringWriter(builder);
+        writer.NewLine = "\r\n";
+
+        // write a BOM manually because i can't get Utf8Encoding to do it automatically. i spent
+        // two weeks thinking that unanimated didn't work on my system because of THREE BYTES.
+        await writer.WriteAsync("\xfeff");
         
         Logger.Info("saving chart to \"{0}\"", path);
-        await writer.WriteLineAsync("// Output from NPC's UNBUGGABLE editor\n" +
-                                    "// based on TaroNuke's unity editor");
+        await writer.WriteLineAsync("// Output from NPC's UNBUGGABLE editor");
+        await writer.WriteLineAsync("// based on TaroNuke's unity editor");
         
         Logger.Debug("writing general chart data");
         await writer.WriteLineAsync("");
@@ -1273,27 +1317,30 @@ public static partial class Chart
         await writer.WriteLineAsync("");
         await WriteOfficialEditorData(writer);
         
-        // Logger.Debug("writing unbuggable data");
-        // await writer.WriteLineAsync("");
-        // await WriteUnbuggableData(writer);
+        Logger.Debug("writing unbuggable data");
+        await writer.WriteLineAsync("");
+        await WriteUnbuggableData(writer);
 
         Logger.Debug("writing metadata");   
         await writer.WriteLineAsync("");
         await WriteMetadata(writer);
         
         // difficulty is a holdover from osu and does nothing in unbeatable
-        await writer.WriteLineAsync("\n[Difficulty]\n");
+        await writer.WriteLineAsync("");
+        await writer.WriteLineAsync("[Difficulty]");
+        await writer.WriteLineAsync("");
         
         // events are only used by unanimated
         if (Metadata.UnanimatedConfig.Enabled)
         {
             Logger.Debug("writing unanimated events");
-            await WriteUnanimatedEvents(writer);
+            await WriteEvents(writer);
             await writer.WriteLineAsync("");
         }
         else
         {
-            await writer.WriteLineAsync("[Events]\n");
+            await writer.WriteLineAsync("[Events]");
+            await writer.WriteLineAsync("");
         }
 
         Logger.Debug("writing timing points");
@@ -1311,6 +1358,7 @@ public static partial class Chart
             _canAutosave = true;
         }
         
+        await File.WriteAllTextAsync(path, builder.ToString());
         IsSaving = false;
         return true;
     }
@@ -1328,9 +1376,11 @@ public static partial class Chart
         await using var writer = new StringWriter(builder);
         writer.NewLine = "\r\n";
         
+        await writer.WriteAsync("\xfeff");
+        
         Logger.Info("saving chart to \"{0}\"", path);
-        await writer.WriteLineAsync("// Output from NPC's UNBUGGABLE editor\n" +
-                                    "// based on TaroNuke's unity editor");
+        await writer.WriteLineAsync("// Output from NPC's UNBUGGABLE editor");
+        await writer.WriteLineAsync("// based on TaroNuke's unity editor");
         
         Logger.Debug("writing general chart data");
         await writer.WriteLineAsync("");
@@ -1345,18 +1395,21 @@ public static partial class Chart
         await WriteMetadata(writer);
         
         // difficulty is a holdover from osu and does nothing in unbeatable
-        await writer.WriteLineAsync("\n[Difficulty]\n");
+        await writer.WriteLineAsync("");
+        await writer.WriteLineAsync("[Difficulty]");
+        await writer.WriteLineAsync("");
         
         // events are only used by unanimated
         if (Metadata.UnanimatedConfig.Enabled)
         {
             Logger.Debug("writing unanimated events");
-            await WriteUnanimatedEvents(writer);
+            await WriteEvents(writer);
             await writer.WriteLineAsync("");
         }
         else
         {
-            await writer.WriteLineAsync("[Events]\n");
+            await writer.WriteLineAsync("[Events]");
+            await writer.WriteLineAsync("");
         }
 
         Logger.Debug("writing timing points");
@@ -1438,12 +1491,12 @@ public static partial class Chart
     public static List<(NoteBase, int)> GetNotesAtTime(long time, bool includeUnanimated = false)
     {
         List<(NoteBase, int)> notes = [];
-        foreach (NoteBase note in NonMarkerNotes)
+        foreach (NoteBase note in RealNotes)
         {
-            if (note.Time == time && (note.Type != NoteType.UNANIMATED_EVENT ||
+            if (note.Time == time && (note.Type != NoteType.UNANIMATED_EVENT_GROUP ||
                                       includeUnanimated))
             {
-                notes.Add((note, NonMarkerNotes.IndexOf(note)));
+                notes.Add((note, RealNotes.IndexOf(note)));
             }
             else if (note.Time > time)
             {
@@ -1464,11 +1517,11 @@ public static partial class Chart
     public static List<(NoteBase, int)> GetNoteEndsAtTime(long time)
     {
         List<(NoteBase, int)> notes = [];
-        foreach (NoteBase note in NonMarkerNotes)
+        foreach (NoteBase note in RealNotes)
         {
             if (!note.Instant && note.EndTime == time)
             {
-                notes.Add((note, NonMarkerNotes.IndexOf(note)));
+                notes.Add((note, RealNotes.IndexOf(note)));
             }
         }
 
@@ -1500,8 +1553,8 @@ public static partial class Chart
     /// </summary>
     public static NoteBase? GetPreviousNote(NoteBase note)
     {
-        var index = NonMarkerNotes.IndexOf(note);
-        return index > 0 ? NonMarkerNotes[index - 1] : null;
+        var index = RealNotes.IndexOf(note);
+        return index > 0 ? RealNotes[index - 1] : null;
     }
     
     /// <summary>
@@ -1509,8 +1562,8 @@ public static partial class Chart
     /// </summary>
     public static NoteBase? GetNextNote(NoteBase note)
     {
-        var index = NonMarkerNotes.IndexOf(note);
-        return index < NonMarkerNotes.Count - 1 ? NonMarkerNotes[index + 1] : null;
+        var index = RealNotes.IndexOf(note);
+        return index < RealNotes.Count - 1 ? RealNotes[index + 1] : null;
     }
     
     public static int GetNoteIndex(NoteBase note) => Notes.IndexOf(note);
@@ -1526,28 +1579,29 @@ public static partial class Chart
     public static List<NoteBase> GetNoteRegion(double start, double end,
         List<NoteLane>? lanes = null)
     {
-        lanes ??= [NoteLane.TOP, NoteLane.BOTTOM, NoteLane.CENTER, NoteLane.CAMERA];
+        lanes ??= [
+            NoteLane.TOP, NoteLane.BOTTOM, NoteLane.CENTER, NoteLane.CAMERA, NoteLane.UNANIMATED];
         return _notes.Where(n => n.Time >= start && n.Time <= end && lanes.Contains(n.Lane))
                      .ToList();
     }
     
     public static NoteBase? GetLastNoteBeforeTime(long time) =>
-        NonMarkerNotes.LastOrDefault(n => n.Time <= time);
+        RealNotes.LastOrDefault(n => n.Time <= time);
     
     public static NoteBase? GetLastNoteBeforeTime(long time, NoteLane lane) =>
-        NonMarkerNotes.LastOrDefault(n => n.Time <= time && n.Lane == lane);
+        RealNotes.LastOrDefault(n => n.Time <= time && n.Lane == lane);
     
     public static NoteBase? GetLastNoteBeforeTime(long time, List<NoteLane> lanes) =>
-        NonMarkerNotes.LastOrDefault(n => n.Time <= time && lanes.Contains(n.Lane));
+        RealNotes.LastOrDefault(n => n.Time <= time && lanes.Contains(n.Lane));
 
     public static NoteBase? GetFirstNoteAfterTime(long time) =>
-        NonMarkerNotes.FirstOrDefault(n => n.Time >= time);
+        RealNotes.FirstOrDefault(n => n.Time >= time);
     
     public static NoteBase? GetFirstNoteAfterTime(long time, NoteLane lane) =>
-        NonMarkerNotes.FirstOrDefault(n => n.Time >= time && n.Lane == lane);
+        RealNotes.FirstOrDefault(n => n.Time >= time && n.Lane == lane);
     
     public static NoteBase? GetFirstNoteAfterTime(long time, List<NoteLane> lanes) =>
-        NonMarkerNotes.FirstOrDefault(n => n.Time >= time && lanes.Contains(n.Lane));
+        RealNotes.FirstOrDefault(n => n.Time >= time && lanes.Contains(n.Lane));
 
     /// <summary>
     /// Adds a note. If one or more notes already exist at that timestamp, the new note will be
@@ -1839,19 +1893,19 @@ public static partial class Chart
             _jumpTargets.AddRange(_bpmRegions.Select(r => r.StartTime));
         }
 
-        if (Config.Settings.JumpTargets.Contains("firstNote") && NonMarkerNotes.Count > 0)
+        if (Config.Settings.JumpTargets.Contains("firstNote") && RealNotes.Count > 0)
         {
-            _jumpTargets.Add(NonMarkerNotes[0].Time);
+            _jumpTargets.Add(RealNotes[0].Time);
         }
         
-        if (Config.Settings.JumpTargets.Contains("lastNote") && NonMarkerNotes.Count > 0)
+        if (Config.Settings.JumpTargets.Contains("lastNote") && RealNotes.Count > 0)
         {
-            _jumpTargets.Add(NonMarkerNotes[^1].Time);
+            _jumpTargets.Add(RealNotes[^1].Time);
         }
 
-        if (Config.Settings.JumpTargets.Contains("secondLastNote") && NonMarkerNotes.Count > 1)
+        if (Config.Settings.JumpTargets.Contains("secondLastNote") && RealNotes.Count > 1)
         {
-            _jumpTargets.Add(NonMarkerNotes[^2].Time);
+            _jumpTargets.Add(RealNotes[^2].Time);
         }
         
         if (Config.Settings.JumpTargets.Contains("firstMarker") && MarkerNotes.Count > 0)
@@ -2435,8 +2489,8 @@ public static partial class Chart
                     // put a double quote somewhere it'll happily save it as invalid json
                     var tags = JsonSerializer.Deserialize<TagJson>(line["Tags:".Length..].Trim());
                     _metadata.DifficultyLevel = tags.DifficultyLevel;
-                    _metadata.FlavorText = tags.FlavorText;
-                    _metadata.CoverArtistName = tags.CoverArtistName;
+                    _metadata.FlavorText = Utils.UnescapeString(tags.FlavorText);
+                    _metadata.CoverArtistName = Utils.UnescapeString(tags.CoverArtistName);
                     hasLevelTag = true;
                     hasFlavorTextTag = true;
                     hasCoverArtistTag = true;
@@ -2444,8 +2498,8 @@ public static partial class Chart
                 catch (JsonException e)
                 {
                     errors.Add($"Could not parse tags: {e.Message}\r\n" +
-                               $"If you loaded this chart from the official editor, make sure" +
-                               $"you don't have any double quotes (\") in the flavor text or" +
+                               $"If you loaded this chart from the official editor, make sure " +
+                               $"you don't have any double quotes (\") in the flavor text or " +
                                $"cover artist name.");
                 }
             }
@@ -2639,9 +2693,9 @@ public static partial class Chart
             if (note != null)
             {
                 // merge stacked camera notes into a single note with both flags
-                if (NonMarkerNotes.Count > 0 && note.Type == NoteType.CAMERA_ZOOM)
+                if (RealNotes.Count > 0 && note.Type == NoteType.CAMERA_ZOOM)
                 {
-                    var prevNote = NonMarkerNotes[^1];
+                    var prevNote = RealNotes[^1];
                     if (prevNote.Type == NoteType.CAMERA_SWAP && prevNote.Time == note.Time - 1)
                     {
                         prevNote.Flags.C = true;
@@ -2740,9 +2794,11 @@ public static partial class Chart
         var tags = new JsonObject
         {
             {"Level", Metadata.DifficultyLevel},
-            {"FlavorText", Metadata.FlavorText},
-            {"SongLength", Length / 1000},
-            {"CoverArt", Metadata.CoverArtistName}
+            // i can't use Regex.Escape here because that escapes whitespace and a ton of other
+            // characters that don't need to be escaped here
+            {"FlavorText", Utils.EscapeString(Metadata.FlavorText)},
+            {"CoverArt", Utils.EscapeString(Metadata.CoverArtistName)},
+            {"SongLength", Length / 1000}
         };
         // this has to use its own serializer options because chart files don't load if the tag json
         // is pretty printed
@@ -2750,9 +2806,10 @@ public static partial class Chart
             $"Tags:{JsonSerializer.Serialize(tags, MetadataJsonSerializerOptions)}");
     }
 
-    private static async Task WriteUnanimatedEvents(TextWriter writer)
+    private static async Task WriteEvents(TextWriter writer)
     {
-        await writer.WriteLineAsync("[Events]\nUNANIMATED,0,Enable");
+        await writer.WriteLineAsync("[Events]");
+        await writer.WriteLineAsync("UNANIMATED,0,Enable");
 
         if (Metadata.UnanimatedConfig.ShowBackgroundVideo)
         {
@@ -2766,9 +2823,12 @@ public static partial class Chart
                 $"{Metadata.UnanimatedConfig.DefaultStage.InternalName()}");
         }
 
-        foreach (var eventNote in NonMarkerNotes.Where(n => n.Type == NoteType.UNANIMATED_EVENT))
+        foreach (var eventNote in UnanimatedEvents)
         {
-            await writer.WriteLineAsync(((UnanimatedEventBase)eventNote).ToEventString());
+            if (((UnanimatedEventGroup)eventNote).Events.Count > 0)
+            {
+                await writer.WriteLineAsync(((UnanimatedEventGroup)eventNote).ToEventString());
+            }
         }
     }
     

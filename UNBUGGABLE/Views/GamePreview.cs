@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using UNBUGGABLE.ConfigParser;
 using UNBUGGABLE.Notes;
+using UNBUGGABLE.Notes.UnanimatedEvents;
 
 namespace UNBUGGABLE.Views;
 
@@ -23,6 +24,10 @@ public class GamePreview : Control
     public static double NoteTargetX { get; private set; }
     public static double BottomLaneY { get; private set; }
     public static bool CurrentNotesFromRight { get; private set; } = true;
+    
+    public static Vector3D CameraPosition { get; private set; } = new(0, 0, 0);
+    public static Vector3D CameraAngle { get; private set; } = new(0, 0, 0);
+    public static string CurrentStageName { get; private set; } = "";
     
     public static CopState Cop1State = CopState.DEAD;
     public static CopState Cop2State = CopState.DEAD;
@@ -232,9 +237,7 @@ public class GamePreview : Control
         var viewableNotesFromRight = true;
         CurrentNotesFromRight = true;
         
-        // using unanimated forces the game preview to zoom out because i am NOT trying to determine
-        // where the camera actually is
-        var viewableZoomedOut = Chart.Metadata.UnanimatedConfig.Enabled;
+        var viewableZoomedOut = false;
         var currentNoteZoomedOut = false;
         
         // draw all marker notes first so they always appear below actual notes
@@ -245,24 +248,40 @@ public class GamePreview : Control
                     NoteType.CAMERA_SWAP_AND_ZOOM or NoteType.MARKER);
             foreach (var note in cameraAndMarkers)
             {
+                // camera notes have an empty RenderPreview() method
+                note.RenderPreview(dc);
+                
                 if (note.Type is NoteType.CAMERA_SWAP or NoteType.CAMERA_INSTANT or
                     NoteType.CAMERA_SWAP_AND_ZOOM)
                 {
                     CurrentNotesFromRight = !CurrentNotesFromRight;
                 }
-                
-                // camera notes have an empty RenderPreview() method
-                note.RenderPreview(dc);
             }
             
             // reset for rendering actual notes
             CurrentNotesFromRight = true; 
         }
+
+        CurrentStageName = Chart.Metadata.UnanimatedConfig.DefaultStage.DisplayName();
+        Vector3D? cameraPosition = null;
+        Vector3D? cameraAngle = null;
         
-        foreach (var note in Chart.NonMarkerNotes)
+        foreach (var note in Chart.Notes)
         {
-            if (note.Type is NoteType.CAMERA_ZOOM or NoteType.CAMERA_SWAP_AND_ZOOM &&
-                !Chart.Metadata.UnanimatedConfig.Enabled)
+            if (note.Type is NoteType.MARKER)
+            {
+                continue;
+            }
+
+            if (note is UnanimatedEventGroup eventGroup && note.Time < Chart.CurrentTimeRaw)
+            {
+                foreach (var e in eventGroup.Events)
+                {
+                    CheckUnanimatedEvent(e, ref cameraPosition, ref cameraAngle);
+                }
+            }
+            
+            if (note.Type is NoteType.CAMERA_ZOOM or NoteType.CAMERA_SWAP_AND_ZOOM)
             {
                 currentNoteZoomedOut = !currentNoteZoomedOut;
                 if (note.Time < Chart.CurrentTimeRaw)
@@ -280,9 +299,48 @@ public class GamePreview : Control
                     viewableNotesFromRight = CurrentNotesFromRight;
                 }
             }
+
+            if (cameraPosition == null)
+            {
+                if (viewableZoomedOut)
+                {
+                    CameraPosition = new Vector3D(0, 2, -8);
+                }
+                else if (viewableNotesFromRight)
+                {
+                    CameraPosition = new Vector3D(5.5, 2, -6);
+                }
+                else
+                {
+                    CameraPosition = new Vector3D(-5.5, 2, -6);
+                }
+            }
             
             note.RenderPreview(dc);
         }
+
+        // if there's no custom position, set it based on the base game camera position
+        if (cameraPosition != null)
+        {
+            CameraPosition = cameraPosition.Value;
+        }
+        else
+        {
+            if (viewableZoomedOut)
+            {
+                CameraPosition = new Vector3D(0, 2, -8);
+            }
+            else if (viewableNotesFromRight)
+            {
+                CameraPosition = new Vector3D(5.5, 2, -6);
+            }
+            else
+            {
+                CameraPosition = new Vector3D(-5.5, 2, -6);
+            }
+        }
+        
+        CameraAngle = cameraAngle ?? new Vector3D(0, 0, 0);
 
         double viewableX, viewableY, viewableWidth, viewableHeight;
         if (viewableZoomedOut)
@@ -388,6 +446,67 @@ public class GamePreview : Control
                 new Rect(NoteTargetX + 60, TopLaneY + 20, 60, -TopLaneY + BottomLaneY - 40), 15);
             dc.DrawRectangle(Brushes.Transparent, new Pen(_copBrush, 5), rect);
             dc.DrawFace(_copBrush, new Point(NoteTargetX + 90, TopLaneY + 50), 1);
+        }
+    }
+
+    private void CheckUnanimatedEvent(UnanimatedEventBase e, ref Vector3D? cameraPosition,
+        ref Vector3D? cameraAngle)
+    {
+        if (e is ChangeStageEvent changeStageEvent)
+        {
+            CurrentStageName = changeStageEvent.Stage.DisplayName();
+        }
+        else if (e is CameraCustomPositionEvent camera3DPositionEvent)
+        {
+            if (camera3DPositionEvent.Offset && cameraPosition != null)
+            {
+                cameraPosition =
+                    new Vector3D(cameraPosition.Value.X + camera3DPositionEvent.Position.X,
+                                 cameraPosition.Value.Y + camera3DPositionEvent.Position.Y,
+                                 cameraPosition.Value.Z + camera3DPositionEvent.Position.Z);
+            }
+            else
+            {
+                cameraPosition = camera3DPositionEvent.Position;
+            }
+        }
+        else if (e is CameraCustomRotateEvent camera3DRotateEvent)
+        {
+            if (camera3DRotateEvent.Offset && cameraAngle != null)
+            {
+                cameraAngle =
+                    new Vector3D(cameraAngle.Value.X + camera3DRotateEvent.AngleVector.X,
+                                 cameraAngle.Value.Y + camera3DRotateEvent.AngleVector.Y,
+                                 cameraAngle.Value.Z + camera3DRotateEvent.AngleVector.Z);
+            }
+            else
+            {
+                cameraAngle = camera3DRotateEvent.AngleVector;
+            }
+        }
+        else if (e is CameraRotateEvent cameraRotateEvent)
+        {
+            if (cameraRotateEvent.Offset && cameraAngle != null)
+            {
+                cameraAngle = new Vector3D(cameraAngle.Value.X,
+                                           cameraAngle.Value.Y,
+                                           cameraAngle.Value.Z + cameraRotateEvent.Angle);
+            }
+            else
+            {
+                cameraAngle = new Vector3D(0, 0, cameraRotateEvent.Angle);
+            }
+        }
+        else if (e is CameraPresetPositionEvent cameraPresetPositionEvent)
+        {
+            if (cameraPresetPositionEvent.Position == PresetPosition.RESET)
+            {
+                cameraPosition = null;
+            }
+            else
+            {
+                cameraPosition = cameraPresetPositionEvent.Position.Position();
+            }
         }
     }
 }

@@ -32,6 +32,8 @@ public static class InputManager
     private static readonly Dictionary<Key, bool> _keyStates = new();
     private static readonly Dictionary<MouseButton, bool> _mouseButtonStates = new();
     
+    private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+    
     public static void ResetInputStates()
     {
         _keyStates.Clear();

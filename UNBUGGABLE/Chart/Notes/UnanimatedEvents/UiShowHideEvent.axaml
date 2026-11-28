@@ -54,6 +54,7 @@
             <TextBlock Grid.Row="5" Grid.Column="0">notes</TextBlock>
             <Button Grid.Row="5" Grid.Column="1" Name="NotesToggle" Click="ToggleButtonClick">
                 <TextBlock Name="NotesToggleText">none</TextBlock>
+                <ToolTip.Tip>notes cannot be hit while hidden</ToolTip.Tip>
             </Button>
             <TextBlock Grid.Row="5" Grid.Column="3">reticle</TextBlock>
             <Button Grid.Row="5" Grid.Column="4" Name="ReticleToggle" Click="ToggleButtonClick">
@@ -76,9 +77,9 @@
                 <TextBlock Name="MeasureBarsToggleText">none</TextBlock>
             </Button>
             <TextBlock Grid.Row="8" Grid.Column="0">end time</TextBlock>
-            <TextBox Grid.Row="8" Grid.Column="1" Name="EndTimeBox"
+            <TextBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Name="EndTimeBox"
                      LostFocus="EndTimeBoxLostFocus" />
-            <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
+            <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />
                 </Button>

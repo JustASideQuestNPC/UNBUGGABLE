@@ -93,8 +93,11 @@ public static class ChartBuilder
         var dragEndTime = NoteViewer.ScreenCoordsToTime(MousePosition.Y);
         var notes = Chart.GetNoteRegion(Math.Min(MouseDragStartTime, dragEndTime),
                                         Math.Max(MouseDragStartTime, dragEndTime), selectedLanes);
-
-        var hoveredNote = Chart.NonMarkerNotes.FirstOrDefault(n => n.MouseOver());
+        
+        // explicit check for unanimated events first to prevent issues when an event is stacked on
+        // top of a camera change
+        var hoveredNote = Chart.UnanimatedEvents.FirstOrDefault(n => n.MouseOver()) ??
+                          Chart.RealNotes.FirstOrDefault(n => n.MouseOver());
         if (hoveredNote != null && !notes.Contains(hoveredNote))
         {
             notes.Add(hoveredNote);
@@ -113,10 +116,9 @@ public static class ChartBuilder
             {
                 SelectedNotes.AddRange(notes.Where(n => !SelectedNotes.Contains(n)).ToList());
             }
-            else if (notes.Count == 1 && notes[0].GetType()
-                                                 .IsSubclassOf(typeof(UnanimatedEventBase)))
+            else if (notes is [UnanimatedEventGroup eventGroup])
             {
-                var editedNote = await ((UnanimatedEventBase)notes[0]).ShowEditDialog();
+                var editedNote = await eventGroup.ShowEditDialog();
                 if (editedNote != null)
                 {
                     ChartBuilderCommandInvoker.Execute(
@@ -142,16 +144,16 @@ public static class ChartBuilder
             List<NoteBase> clickedNotes = [];
             if (Config.Settings.HoldTailSelect == "all")
             {
-                clickedNotes = Chart.NonMarkerNotes.Where(n => !n.Instant && n.MouseOverTail())
+                clickedNotes = Chart.RealNotes.Where(n => !n.Instant && n.MouseOverTail())
                                     .ToList();
             }
             else
             {
                 var note = Config.Settings.HoldTailSelect switch
                 {
-                    "first" => Chart.NonMarkerNotes
+                    "first" => Chart.RealNotes
                                     .FirstOrDefault(n => !n.Instant && n.MouseOverTail()),
-                    "last" => Chart.NonMarkerNotes
+                    "last" => Chart.RealNotes
                                    .LastOrDefault(n => !n.Instant && n.MouseOverTail()),
                     _ => throw new Exception("Invalid hold tail select setting")
                 };
@@ -264,7 +266,7 @@ public static class ChartBuilder
 
     public static void SelectNonMarker()
     {
-        SelectedNotes = Chart.NonMarkerNotes.ToList();
+        SelectedNotes = Chart.RealNotes.ToList();
     }
 
     public static void SelectLane(NoteLane lane)
@@ -513,39 +515,27 @@ public static class ChartBuilder
             return;
         }
         
-        if (Chart.GetNote(Chart.CurrentTime, NoteLane.CAMERA) is { } note &&
-            note.GetType().IsSubclassOf(typeof(UnanimatedEventBase)))
+        if (Chart.GetNote(Chart.CurrentTime, NoteLane.UNANIMATED) is { } note &&
+            note is UnanimatedEventGroup eventGroup)
         {
-            var edited = await ((UnanimatedEventBase)note).ShowEditDialog();
+            var edited = await eventGroup.ShowEditDialog();
             if (edited != null)
             {
-                ChartBuilderCommandInvoker.Execute(new UpdateNotesCommand([note], [edited], true));
+                ChartBuilderCommandInvoker.Execute(new UpdateNotesCommand([note], [edited]));
             }
         }
         else
         {
-            var eventType = await new ChooseEventTypeDialog().ShowAsync();
-            if (eventType != null && eventType is { HasValue: true, Value: not null })
+            // create a dummy instance of the group to spawn the edit dialog and generate the actual
+            // group
+            var dummy = new UnanimatedEventGroup
             {
-                var eventClass = ((EventType)eventType.Value).NoteClass();
-                if (eventClass == null)
-                {
-                    return;
-                }
-                
-                Logger.Debug("Creating unanimated event: {0}", eventType);
-                
-                // create a dummy instance of the note to spawn the edit dialog and generate the
-                // actual note
-                if (Activator.CreateInstance(eventClass) is UnanimatedEventBase eventInstance)
-                {
-                    eventInstance.Time = Chart.CurrentTime;
-                    var configured = await eventInstance.ShowEditDialog(true);
-                    if (configured != null)
-                    {
-                        ChartBuilderCommandInvoker.Execute(new AddNotesCommand([configured]));
-                    }
-                }
+                Time = Chart.CurrentTime
+            };
+            var configured = await dummy.ShowEditDialog(true);
+            if (configured != null)
+            {
+                ChartBuilderCommandInvoker.Execute(new AddNotesCommand([configured], false));
             }
         }
     }

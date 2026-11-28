@@ -51,7 +51,7 @@ public enum ShowHideState
     [ShowHideState("hide")] HIDE,
 }
 
-public partial class UiShowHideEventDialog : BaseDialog<bool>
+public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
 {
     public long NewEndTime { get; private set; }
     public Dictionary<string, ShowHideState> NewShowHideStates { get; set; } = new();
@@ -65,6 +65,8 @@ public partial class UiShowHideEventDialog : BaseDialog<bool>
         _startTime = startTime;
         NewEndTime = endTime;
         NewShowHideStates = showHideStates;
+        
+        EndTimeBox.Text = endTime.ToString();
         
         AccuracyToggleText.Text = showHideStates.TryGetValue("Accuracy", out var value) ?
             value.Name() : "none";
@@ -92,24 +94,6 @@ public partial class UiShowHideEventDialog : BaseDialog<bool>
             value.Name() : "none";
         MeasureBarsToggleText.Text = showHideStates.TryGetValue("MeasureBars", out value) ?
             value.Name() : "none";
-    }
-    
-    public async Task<Optional<bool>> ShowAsync()
-    {
-        App.DialogIsOpen = true;
-        var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
-        return result;
-    }
-    
-    protected void ConfirmButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(true);
-    }
-    
-    protected void CancelButtonClick(object? sender, RoutedEventArgs e)
-    {
-        Close(false);
     }
     
     private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -259,6 +243,58 @@ public class UiShowHideEvent : UnanimatedEventBase
             lines.Add(lineStart + "Hide:" + string.Join('|', hideElements));
         }
 
-        return string.Join('\n', lines);
+        return string.Join("\r\n", lines);
+    }
+
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "ush",
+            $"{Time - startTime}",
+        ];
+
+        List<int> elementStates = [];
+        foreach (var name in UiElementNames)
+        {
+            elementStates.Add((int)ShowHideStates[name]);
+        }
+        chunks.Add(string.Join(',', elementStates));
+        
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 16 && chunks.Length != 17)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new UiShowHideEvent
+            {
+                Time = long.Parse(chunks[1]),
+            };
+            if (chunks.Length == 17)
+            {
+                e.EndTime = long.Parse(chunks[16]);
+            }
+            for (var i = 0; i < UiElementNames.Count; i++)
+            {
+                e.ShowHideStates[UiElementNames[i]] = (ShowHideState)int.Parse(chunks[i + 2]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

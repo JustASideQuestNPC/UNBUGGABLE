@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Data;
@@ -21,9 +22,9 @@ public partial class UnanimatedEventBaseDialog : BaseDialog<bool>
     
     public async Task<Optional<bool>> ShowAsync()
     {
-        App.DialogIsOpen = true;
+        ++App.NumDialogsOpen;
         var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
+        --App.NumDialogsOpen;
         return result;
     }
     
@@ -38,76 +39,20 @@ public partial class UnanimatedEventBaseDialog : BaseDialog<bool>
     }
 }
 
-public abstract class UnanimatedEventBase : CameraChange
+public abstract class UnanimatedEventBase
 {
-    public override NoteType Type => NoteType.UNANIMATED_EVENT;
+    public long Time { get; set; }
+    public long EndTime { get; set; }
     
     public abstract EventType EventType { get; }
     
-    private static readonly List<Point> Vertices =
-    [
-        new(-33.412, -10.920),
-        new(-20.500, -5.973),
-        new(-20.500, -14.000),
-        new(20.500, -14.000),
-        new(20.500, 14.000),
-        new(-20.500, 14.000),
-        new(-20.500, 5.973),
-        new(-33.412, 10.920)
-    ];
-    
-    private static SolidColorBrush _fillBrush;
-    private static SolidColorBrush _outlineBrush;
-    private static double _outlineThickness;
-    private static SolidColorBrush _tailFillBrush;
-    private static SolidColorBrush _tailOutlineBrush;
-    private static double _tailOutlineThickness;
-    
-    private static SolidColorBrush _selectedOutlineBrush;
-    private static SolidColorBrush _selectedFillBrush;
-    private static double _selectedOutlineThickness;
-    private static SolidColorBrush _selectedTailFillBrush;
-    private static SolidColorBrush _selectedTailOutlineBrush;
-    private static double _selectedTailOutlineThickness;
-    
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-    
-    private readonly Geometry _shape = new PolylineGeometry(Vertices, true);
-
-    public static void UpdateStyles()
-    {
-        _fillBrush = (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.FillColor"];
-        _outlineBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.OutlineColor"];
-        // thickness is always the same on all sides
-        _outlineThickness =
-            ((Thickness)App.Current.Resources["Notes.UnanimatedEvent.OutlineThickness"]).Top;
-        _tailFillBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.TailColor"];
-        _tailOutlineBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.TailOutlineColor"];
-        _tailOutlineThickness =
-            ((Thickness)App.Current.Resources["Notes.UnanimatedEvent.TailOutlineThickness"]).Top;
-        
-        _selectedFillBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.Selected.FillColor"];
-        _selectedOutlineBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.Selected.OutlineColor"];
-        _selectedOutlineThickness =
-            ((Thickness)App.Current.Resources["Notes.UnanimatedEvent.Selected.OutlineThickness"])
-            .Top;
-        _selectedTailFillBrush =
-            (SolidColorBrush)App.Current.Resources["Notes.UnanimatedEvent.Selected.TailColor"];
-        _selectedTailOutlineBrush =
-            (SolidColorBrush)App.Current
-                                .Resources["Notes.UnanimatedEvent.Selected.TailOutlineColor"];
-        _selectedTailOutlineThickness =
-            ((Thickness)App.Current
-                           .Resources["Notes.UnanimatedEvent.Selected.TailOutlineThickness"]).Top;
-    }
 
     public static bool ParseEventStrings(string[] lines, ref int i, ref List<string> errors)
     {
+        // predefine some shared variables to keep c# happy
+        bool setting;
+        
         var hadError = false;
         List<UnanimatedEventBase> events = [];
         for (; i < lines.Length; ++i)
@@ -197,54 +142,38 @@ public abstract class UnanimatedEventBase : CameraChange
                     };
                     break;
                 case "Gameplay":
-                    // unanimated requires each gameplay setting to be on its own line, so do some
-                    // iteration to merge everything into a single note
-                    var screenShake = false;
-                    var rotation = false;
-                    var zoom = false;
-                    for (; i < lines.Length; ++i)
+                    var gameplayMotionEvent = new GameplayMotionEvent
                     {
-                        if (lines[i].StartsWith("Gameplay"))
+                        Time = startTime
+                    };
+                    
+                    eventParams = chunks.Length > 2 ? chunks[^1].Split(':') : [];
+                    if (bool.TryParse(eventParams[1], out setting))
+                    {
+                        var invalidKey = false;
+                        switch (eventParams[0])
                         {
-                            eventParams = chunks.Length > 2 ? chunks[^1].Split(':') : [];
-                            if (eventParams is ["ScreenShake", _] &&
-                                (bool.TryParse(eventParams[1], out _) || eventParams[1] == "0" ||
-                                 eventParams[1] == "1"))
-                            {
-                                screenShake = eventParams[1].ToLower() == "true" ||
-                                              eventParams[1] == "1";
-                            }
-                            else if (eventParams is ["ScreenRot", _] &&
-                                     (bool.TryParse(eventParams[1], out _) || eventParams[1] == "0" ||
-                                      eventParams[1] == "1"))
-                            {
-                                rotation = eventParams[1].ToLower() == "true" ||
-                                           eventParams[1] == "1";
-                            }
-                            else if (eventParams is ["ScreenZoom", _] &&
-                                     (bool.TryParse(eventParams[1], out _) || eventParams[1] == "0" ||
-                                      eventParams[1] == "1"))
-                            {
-                                zoom = eventParams[1].ToLower() == "true" || eventParams[1] == "1";
-                            }
-                            else
-                            {
+                            case "ScreenShake":
+                                gameplayMotionEvent.ScreenShake = setting;
                                 break;
-                            }
+                            case "ScreenRot":
+                                gameplayMotionEvent.Rotation = setting;
+                                break;
+                            case "ScreenZoom":
+                                gameplayMotionEvent.Zoom = setting;
+                                break;
+                            default:
+                                invalidKey = true;
+                                break;
                         }
-                        else
+
+                        if (invalidKey)
                         {
                             break;
                         }
+                                
+                        eventNote = gameplayMotionEvent;
                     }
-
-                    eventNote = new GameplayMotionEvent
-                    {
-                        Time = startTime,
-                        ScreenShake = screenShake,
-                        Rotation = rotation,
-                        Zoom = zoom
-                    };
 
                     break;
                 case "UI":
@@ -320,6 +249,17 @@ public abstract class UnanimatedEventBase : CameraChange
                             SlideStates = slideStates
                         };
                     }
+                    else if (eventParams[0] == "ForceLockedUI")
+                    {
+                        if (bool.TryParse(eventParams[1], out setting))
+                        {
+                            eventNote = new UiLockEvent
+                            {
+                                Time = startTime,
+                                LockUi = setting
+                            };
+                        }
+                    }
                     break;
             }
             
@@ -343,75 +283,111 @@ public abstract class UnanimatedEventBase : CameraChange
         // loaded event and merge stacked ones
         if (events.Count > 1)
         {
-            List<UnanimatedEventBase> mergedEvents = [];
-            var j = 0;
-            for (; j < events.Count - 1; ++j)
-            {
-                var current = events[j];
-                var next = events[j + 1];
+            var loopBreakout = 100;
 
-                if (current.EventType == next.EventType && current.Time == next.Time &&
-                    current.EndTime == next.EndTime)
+            bool eventsUpdated;
+            do
+            {
+                List<UnanimatedEventBase> mergedEvents = [];
+                eventsUpdated = false;
+                var j = 0;
+                for (; j < events.Count - 1; ++j)
                 {
-                    switch (current.EventType)
+                    var current = events[j];
+                    var next = events[j + 1];
+
+                    if (current.EventType == next.EventType && current.Time == next.Time &&
+                        current.EndTime == next.EndTime)
                     {
-                        case EventType.UI_SHOW_HIDE:
-                            var currentShowHide = (UiShowHideEvent)current;
-                            var nextShowHide = (UiShowHideEvent)next;
-                            foreach (var (k, v) in nextShowHide.ShowHideStates)
-                            {
-                                if (currentShowHide.ShowHideStates[k] == ShowHideState.NONE)
+                        switch (current.EventType)
+                        {
+                            case EventType.UI_SHOW_HIDE:
+                                var currentShowHide = (UiShowHideEvent)current;
+                                var nextShowHide = (UiShowHideEvent)next;
+                                foreach (var (k, v) in nextShowHide.ShowHideStates)
                                 {
-                                    currentShowHide.ShowHideStates[k] = v;
+                                    if (currentShowHide.ShowHideStates[k] == ShowHideState.NONE)
+                                    {
+                                        currentShowHide.ShowHideStates[k] = v;
+                                    }
                                 }
-                            }
 
-                            ++j; // skip the merged element
-                            break;
-                        case EventType.UI_SLIDE:
-                            var currentSlide = (UiSlideEvent)current;
-                            var nextSlide = (UiSlideEvent)next;
-                            foreach (var (k, v) in nextSlide.SlideStates)
-                            {
-                                if (currentSlide.SlideStates[k] == SlideState.NONE)
+                                ++j;
+                                eventsUpdated = true;
+                                break;
+                            case EventType.UI_SLIDE:
+                                var currentSlide = (UiSlideEvent)current;
+                                var nextSlide = (UiSlideEvent)next;
+                                foreach (var (k, v) in nextSlide.SlideStates)
                                 {
-                                    currentSlide.SlideStates[k] = v;
+                                    if (currentSlide.SlideStates[k] == SlideState.NONE)
+                                    {
+                                        currentSlide.SlideStates[k] = v;
+                                    }
                                 }
-                            }
 
-                            ++j;
-                            break;
+                                ++j;
+                                eventsUpdated = true;
+                                break;
+                            case EventType.GAMEPLAY_MOTION:
+                                var currentGameplayMotion = (GameplayMotionEvent)current;
+                                var nextGameplayMotion = (GameplayMotionEvent)next;
+
+                                if (nextGameplayMotion.ScreenShake != null)
+                                {
+                                    currentGameplayMotion.ScreenShake =
+                                        nextGameplayMotion.ScreenShake;
+                                }
+
+                                if (nextGameplayMotion.Rotation != null)
+                                {
+                                    currentGameplayMotion.Rotation =
+                                        nextGameplayMotion.Rotation;
+                                }
+
+                                if (nextGameplayMotion.Zoom != null)
+                                {
+                                    currentGameplayMotion.Zoom =
+                                        nextGameplayMotion.Zoom;
+                                }
+
+                                ++j;
+                                eventsUpdated = true;
+                                break;
+                        }
                     }
-                }
-                
-                mergedEvents.Add(current);
-            }
 
-            if (j == events.Count - 1)
-            {
-                mergedEvents.Add(events[^1]);
+                    mergedEvents.Add(current);
+                }
+
+                if (j == events.Count - 1)
+                {
+                    mergedEvents.Add(events[^1]);
+                }
+
+                events = mergedEvents;
             }
-            
-            events = mergedEvents;
+            while (eventsUpdated && loopBreakout-- > 0);
         }
+        Logger.Debug($"Merged into {events.Count} event(s)");
 
         // step through again to construct event groups
         if (events.Count > 1)
         {
-            List<UnanimatedEventBase> groupedEvents = [];
+            List<UnanimatedEventGroup> groupedEvents = [];
             var j = 0;
             for (; j < events.Count - 1; ++j)
             {
                 if (events[j].Time == events[j + 1].Time)
                 {
                     List<UnanimatedEventBase> group = [];
-                    while (events[j].Time == events[j + 1].Time)
+                    while (j < events.Count - 1 && events[j].Time == events[j + 1].Time)
                     {
                         group.Add(events[j++]);
                     }
                     group.Add(events[j]);
                     
-                    groupedEvents.Add(new EventGroup
+                    groupedEvents.Add(new UnanimatedEventGroup
                     {
                         Time = events[j - 1].Time,
                         Events = group
@@ -419,21 +395,27 @@ public abstract class UnanimatedEventBase : CameraChange
                 }
                 else
                 {
-                    groupedEvents.Add(events[j]);
+                    groupedEvents.Add(new UnanimatedEventGroup
+                    {
+                        Time = events[j].Time,
+                        Events = [events[j]]
+                    });
                 }
             }
 
             if (j == events.Count - 1)
             {
-                groupedEvents.Add(events[^1]);
+                groupedEvents.Add(new UnanimatedEventGroup
+                {
+                    Time = events[^1].Time,
+                    Events = [events[^1]]
+                });
             }
             
-            events = groupedEvents;
-        }
-        
-        foreach (var e in events)
-        {
-            Chart.AddNote(e);
+            foreach (var e in groupedEvents)
+            {
+                Chart.AddNote(e);
+            }
         }
 
         // prevents issues where the next section gets skipped
@@ -457,10 +439,10 @@ public abstract class UnanimatedEventBase : CameraChange
             endTime = startTime;
         }
         
-        var i = endTime == startTime ? 2 : 3;
+        var i = endTime == startTime ? 1 : 2;
         var eventParams = chunks[i + 1].Split(':');
         
-        if (chunks[2] == "TimeAndWeather")
+        if (eventParams[0] == "TimeAndWeather")
         {
             if (eventParams.Length != 2)
             {
@@ -484,6 +466,7 @@ public abstract class UnanimatedEventBase : CameraChange
             return new WeatherEvent
             {
                 Time = startTime,
+                EndTime = endTime,
                 Weather = weather.Value
             };
         }
@@ -530,22 +513,17 @@ public abstract class UnanimatedEventBase : CameraChange
             };
         }
 
-        if (chunks[i].StartsWith("HorizontalTarget") || chunks[i].StartsWith("HorizontalOffset") ||
-            chunks[i].StartsWith("RotTarget") || chunks[i].StartsWith("RotOffset") ||
-            chunks[i].StartsWith("ZoomTarget") || chunks[i].StartsWith("ZoomOffset") ||
-            chunks[i].StartsWith("FovTarget") || chunks[i].StartsWith("FovOffset"))
+        if (eventParams[0] == "HorizontalTarget" || eventParams[0] == "HorizontalOffset" ||
+            eventParams[0] == "RotTarget" || eventParams[0] == "RotOffset" ||
+            eventParams[0] == "ZoomTarget" || eventParams[0] == "ZoomOffset" ||
+            eventParams[0] == "FovTarget" || eventParams[0] == "FovOffset")
         {
             if (eventParams.Length < 2 || !double.TryParse(eventParams[1], out var amount) ||
-                eventParams.Length > 3 || (eventParams.Length == 3 && eventParams[2] != "Reverse"))
+                eventParams.Length > 3)
             {
                 return null;
             }
             
-            if (eventParams is [_, _, "Reverse"])
-            {
-                amount *= -1;
-            }
-
             UnanimatedEventBase eventNote = eventParams[0] switch
             {
                 "HorizontalTarget" or "HorizontalOffset" => new CameraHorizontalEvent
@@ -553,56 +531,51 @@ public abstract class UnanimatedEventBase : CameraChange
                     Time = startTime,
                     EndTime = endTime,
                     Distance = amount,
-                    Offset = eventParams[0] == "HorizontalOffset"
+                    Offset = eventParams[0] == "HorizontalOffset",
+                    Reverse = eventParams.Contains("Reverse")
                 },
                 "RotTarget" or "RotOffset" => new CameraRotateEvent
                 {
                     Time = startTime,
                     EndTime = endTime,
                     Angle = amount,
-                    Offset = eventParams[0] == "RotOffset"
+                    Offset = eventParams[0] == "RotOffset",
+                    Reverse = eventParams.Contains("Reverse")
                 },
                 "ZoomTarget" or "ZoomOffset" => new CameraZoomEvent
                 {
                     Time = startTime,
                     EndTime = endTime,
                     Zoom = amount,
-                    Offset = eventParams[0] == "ZoomOffset"
+                    Offset = eventParams[0] == "ZoomOffset",
+                    Reverse = eventParams.Contains("Reverse")
                 },
                 _ => new CameraFovEvent
                 {
                     Time = startTime,
                     EndTime = endTime,
                     Fov = amount,
-                    Offset = eventParams[0] == "HorizontalOffset"
+                    Offset = eventParams[0] == "HorizontalOffset",
+                    Reverse = eventParams.Contains("Reverse")
                 }
             };
 
             return eventNote;
         }
 
-        if (chunks[i] == "CustomCameraTarget" ||
-            chunks[i] == "CustomCameraOffset" ||
-            chunks[i] == "CustomRotTarget" ||
-            chunks[i] == "CustomRotOffset")
+        if (eventParams[0] == "CustomCameraTarget" || eventParams[0] == "CustomCameraOffset" ||
+            eventParams[0] == "CustomRotTarget" || eventParams[0] == "CustomRotOffset")
         {
-            if (chunks.Length < i + 1)
-            {
-                return null;
-            }
-            
-            
-            eventParams = chunks[i + 1].Split(':');
             // param format: x:y:z[:Reverse,:Instant,:StartPoint:x:y:z]
-            if (eventParams.Length < 3 || !double.TryParse(eventParams[0], out var x) ||
-                !double.TryParse(eventParams[1], out var y) ||
-                !double.TryParse(eventParams[2], out var z))
+            if (eventParams.Length < 4 || !double.TryParse(eventParams[1], out var x) ||
+                !double.TryParse(eventParams[2], out var y) ||
+                !double.TryParse(eventParams[3], out var z))
             {
                 return null;
             }
             
             double? startX = null, startY = null, startZ = null;
-            if (eventParams.Length > 7 && eventParams.Contains("StartPoint"))
+            if (eventParams.Length > 8 && eventParams.Contains("StartPoint"))
             {
                 var si = Array.FindIndex(eventParams, s => s == "StartPoint");
                 if (si == -1 || si + 3 >= eventParams.Length)
@@ -624,14 +597,6 @@ public abstract class UnanimatedEventBase : CameraChange
                 }
             }
 
-            if (eventParams.Contains("Reverse") && startX != null && startY != null &&
-                startZ != null)
-            {
-                (x, startX) = ((double)startX, x);
-                (y, startY) = ((double)startY, y);
-                (z, startZ) = ((double)startZ, z);
-            }
-
             UnanimatedEventBase eventNote = eventParams[0] switch
             {
                 "CustomCameraTarget" or "CustomCameraOffset" => new CameraCustomPositionEvent
@@ -639,18 +604,22 @@ public abstract class UnanimatedEventBase : CameraChange
                     Time = startTime,
                     EndTime = endTime,
                     Position = new Vector3D(x, y, z),
-                    UseStart = eventParams[0] == "StartPoint",
+                    UseStart = eventParams.Contains("StartPoint"),
                     StartPosition = new Vector3D(startX ?? x, startY ?? y, startZ ?? z),
-                    Instant = eventParams.Contains("Instant")
+                    Instant = eventParams.Contains("Instant"),
+                    Reverse = eventParams.Contains("Reverse"),
+                    Offset = eventParams[0] == "CustomCameraOffset"
                 },
                 _ => new CameraCustomRotateEvent
                 {
                     Time = startTime,
                     EndTime = endTime,
                     AngleVector = new Vector3D(x, y, z),
-                    UseStart = eventParams[0] == "StartPoint",
+                    UseStart = eventParams.Contains("StartPoint"),
                     StartAngleVector = new Vector3D(startX ?? x, startY ?? y, startZ ?? z),
-                    Instant = eventParams.Contains("Instant")
+                    Instant = eventParams.Contains("Instant"),
+                    Reverse = eventParams.Contains("Reverse"),
+                    Offset = eventParams[0] == "CustomRotOffset"
                 }
             };
 
@@ -710,56 +679,13 @@ public abstract class UnanimatedEventBase : CameraChange
 
         return null;
     }
-    
-    public override void Render(DrawingContext dc, bool selected)
-    {
-        var x = NoteViewer.GetNoteX(Lane);
-        var startY = NoteViewer.TimeToScreenCoords(Time);
-        var endY = NoteViewer.TimeToScreenCoords(EndTime);
-
-        if ((startY < -50 && endY < -50) ||
-            (startY > NoteViewer.ViewerHeight + 50 && endY > NoteViewer.ViewerHeight + 50))
-        {
-            return;
-        }
-
-        if (endY > startY)
-        {
-            var tailPen = selected ?
-                new Pen(_selectedTailOutlineBrush, _selectedTailOutlineThickness) :
-                new Pen(_tailOutlineBrush, _tailOutlineThickness);
-            dc.DrawRectangle(selected ? _selectedTailFillBrush : _tailFillBrush, tailPen,
-                new Rect(x - 8, startY, 16, endY - startY));
-        }
-
-        var shape = _shape.Clone();
-        shape.Transform = new TranslateTransform(x, startY);
-        
-        var pen = selected ?
-            new Pen(_selectedOutlineBrush, _selectedOutlineThickness) :
-            new Pen(_outlineBrush, _outlineThickness);
-        dc.DrawGeometry(selected ? _selectedFillBrush : _fillBrush, pen, shape);
-        
-        RenderFlags(dc, x, startY);
-        
-        RenderDebugTime(dc, x, startY, endY);
-    }
-    
-    public override void RenderPreview(DrawingContext dc) { }
-
-    public override long? ShouldPlayHitSound(double rangeStart, double rangeEnd)
-    {
-        if (Time > rangeStart && Time <= rangeEnd && Config.Settings.HitSounds.UnanimatedEvent)
-        {
-            return (long)(Time - rangeStart);
-        }
-
-        return null;
-    }
-
-    public override string ToHitObjectString(bool isFirstNote, bool isStandardFile) => "";
 
     public abstract Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false);
 
     public abstract string ToEventString();
+    
+    public abstract string ToCopyPasteString(long startTime);
+
+    public abstract UnanimatedEventBase? FromCopyPasteChunks(string[] chunks);
+    
 }

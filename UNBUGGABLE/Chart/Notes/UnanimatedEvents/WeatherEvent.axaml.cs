@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -66,12 +67,17 @@ public class WeatherSelectorBoxItem(Weather position)
 
 public partial class WeatherEventDialog : UnanimatedEventBaseDialog
 {
+    public long NewEndTime { get; private set; }
     public Weather NewWeather { get; private set; }
     private readonly ObservableCollection<WeatherSelectorBoxItem> _WeatherSelectors = [];
     
-    public WeatherEventDialog(Weather weather)
+    private readonly long _startTime;
+    
+    public WeatherEventDialog(long startTime, long endTime, Weather weather)
     {
         InitializeComponent();
+        _startTime = startTime;
+        NewEndTime = endTime;
         NewWeather = weather;
 
         foreach (var p in Enum.GetValues<Weather>())
@@ -81,6 +87,8 @@ public partial class WeatherEventDialog : UnanimatedEventBaseDialog
 
         WeatherSelectorBox.ItemsSource = _WeatherSelectors;
         WeatherSelectorBox.SelectedIndex = (int)weather;
+        
+        EndTimeBox.Text = endTime.ToString();
     }
     
     private void WeatherSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -91,6 +99,29 @@ public partial class WeatherEventDialog : UnanimatedEventBaseDialog
         }
 
         NewWeather = ((WeatherSelectorBoxItem)WeatherSelectorBox.SelectionBoxItem).Position;
+    }
+    
+    private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(EndTimeBox.Text) &&
+            long.TryParse(EndTimeBox.Text, out var endTime))
+        {
+            if (endTime > _startTime)
+            {
+                NewEndTime = endTime;
+                EndTimeBox.Text = endTime.ToString();
+            }
+            else if (endTime == 0)
+            {
+                NewEndTime = _startTime;
+                EndTimeBox.Text = _startTime.ToString();
+            }
+        }
+        else
+        {
+            NewEndTime = _startTime;
+            EndTimeBox.Text = _startTime.ToString();
+        }
     }
 }
 
@@ -103,13 +134,15 @@ public class WeatherEvent : UnanimatedEventBase
     // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new WeatherEventDialog(Weather);
+        var editDialog = new WeatherEventDialog(Time, EndTime, Weather);
         var result = await editDialog.ShowAsync();
-        if (result is { HasValue: true, Value: true } && editDialog.NewWeather != Weather)
+        if (result is { HasValue: true, Value: true } &&
+            (editDialog.NewWeather != Weather || editDialog.NewEndTime != EndTime || isNew))
         {
             return new WeatherEvent
             {
                 Time = Time,
+                EndTime = editDialog.NewEndTime,
                 Weather = editDialog.NewWeather
             };
         }
@@ -119,6 +152,54 @@ public class WeatherEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        return $"Camera,{Time},Weather:{Weather.InternalName()}";
+        // i think EndTime will always be >= Time, but specifically TimeAndWeather has a bug and
+        // only works if you explicitly set an end time
+        var eventString = EndTime > Time ?
+            $"Visuals,{Time + Chart.Metadata.ChartOffset},{EndTime + Chart.Metadata.ChartOffset}," :
+            $"Visuals,{Time + Chart.Metadata.ChartOffset},";
+        eventString += $"TimeAndWeather:{Weather.InternalName()}";
+        return eventString;
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "vtw",
+            $"{Time - startTime}",
+            $"{(int)Weather}"
+        ];
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3 && chunks.Length != 4)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new WeatherEvent
+            {
+                Time = long.Parse(chunks[1]),
+                Weather = (Weather)int.Parse(chunks[2])
+            };
+            if (chunks.Length == 4)
+            {
+                e.EndTime = long.Parse(chunks[3]);
+            }
+
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -147,6 +148,38 @@ public class CameraEaseModeEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        return $"Camera,{Time},EaseMode:{EaseMode.InternalName()}";
+        return $"Camera,{Time + Chart.Metadata.ChartOffset},EaseMode:{EaseMode.InternalName()}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "cem",
+            $"{Time - startTime}",
+            $"{(int)EaseMode}"
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new CameraEaseModeEvent
+            {
+                Time = long.Parse(chunks[1]),
+                EaseMode = (EaseMode)int.Parse(chunks[2])
+            };
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

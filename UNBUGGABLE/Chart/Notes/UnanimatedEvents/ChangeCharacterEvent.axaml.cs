@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -10,12 +11,12 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 internal class CharacterAttribute : Attribute
 {
     public string Name { get; }
-    public bool RequiresDlc { get; }
+    public string RequiredDlc { get; }
     
-    internal CharacterAttribute(string name, bool requiresDlc = false)
+    internal CharacterAttribute(string name, string requiredDlc = "")
     {
         Name = name;
-        RequiresDlc = requiresDlc;
+        RequiredDlc = requiredDlc;
     }
 }
 
@@ -26,9 +27,9 @@ public static class Characters
         return GetAttr(c)?.Name ?? Enum.GetName(c) ?? "";
     }
     
-    public static bool RequiresDlc(this Character c)
+    public static string RequiredDlc(this Character c)
     {
-        return GetAttr(c)?.RequiresDlc ?? false;
+        return GetAttr(c)?.RequiredDlc ?? "";
     }
     
     private static CharacterAttribute? GetAttr(Character c)
@@ -61,15 +62,15 @@ public enum Character
     [Character("Rest (OMF)")] REST_OMF,
     [Character("Eve")] EVE,
     [Character("Grace")] GRACE,
-    [Character("Crest", true)] CREST,
-    [Character("Crest (Maid)", true)] CREST_MAID,
-    [Character("DC", true)] DC,
-    [Character("Poco", true)] POCO,
-    [Character("Apoco", true)] APOCO,
-    [Character("Penny", true)] PENNY,
-    [Character("Sforzando", true)] SFORZANDO,
-    [Character("JamieP", true)] JAMIE_P,
-    [Character("Quaver (Shrimp)", true)] QUAVER_SHRIMP
+    [Character("Crest", "Breakout Edition")] CREST,
+    [Character("Crest (Maid)", "Breakout Edition")] CREST_MAID,
+    [Character("DC", "Breakout Edition")] DC,
+    [Character("Poco", "Breakout Edition")] POCO,
+    [Character("Apoco", "Breakout Edition")] APOCO,
+    [Character("Penny", "Breakout Edition")] PENNY,
+    [Character("Sforzando", "Breakout Edition")] SFORZANDO,
+    [Character("JamieP", "Jamie Paige")] JAMIE_P,
+    [Character("Quaver (Shrimp)", "Jamie Paige")] QUAVER_SHRIMP
 }
 
 public class CharacterSelectorBoxItem(Character character)
@@ -104,11 +105,21 @@ public partial class ChangeCharacterEventDialog : UnanimatedEventBaseDialog
         
         PrimarySelectorBox.ItemsSource = _primarySelectors;
         PrimarySelectorBox.SelectedIndex = Math.Min((int)primary - 1, 0);
-        PrimaryRequiresDlcAlertIcon.IsVisible = primary.RequiresDlc();
+
+        if (primary.RequiredDlc() != "")
+        {
+            PrimaryRequiresDlcAlertIcon.IsVisible = true;
+            PrimaryRequiredDlcText.Text = $"Requires DLC: {primary.RequiredDlc()}";
+        }
         
         AssistSelectorBox.ItemsSource = _assistSelectors;
         AssistSelectorBox.SelectedIndex = Math.Min((int)assist - 1, 0);
-        AssistRequiresDlcAlertIcon.IsVisible = assist.RequiresDlc();
+        
+        if (assist.RequiredDlc() != "")
+        {
+            AssistRequiresDlcAlertIcon.IsVisible = true;
+            AssistRequiredDlcText.Text = $"Requires DLC: {assist.RequiredDlc()}";
+        }
     }
 
     private void PrimarySelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -119,7 +130,15 @@ public partial class ChangeCharacterEventDialog : UnanimatedEventBaseDialog
         }
 
         NewPrimary = ((CharacterSelectorBoxItem)PrimarySelectorBox.SelectionBoxItem).Character;
-        PrimaryRequiresDlcAlertIcon.IsVisible = NewPrimary.RequiresDlc();
+        if (NewPrimary.RequiredDlc() != "")
+        {
+            PrimaryRequiresDlcAlertIcon.IsVisible = true;
+            PrimaryRequiredDlcText.Text = $"Requires DLC: {NewPrimary.RequiredDlc()}";
+        }
+        else
+        {
+            PrimaryRequiresDlcAlertIcon.IsVisible = false;
+        }
     }
     
     private void AssistSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -130,7 +149,15 @@ public partial class ChangeCharacterEventDialog : UnanimatedEventBaseDialog
         }
 
         NewAssist = ((CharacterSelectorBoxItem)AssistSelectorBox.SelectionBoxItem).Character;
-        AssistRequiresDlcAlertIcon.IsVisible = NewAssist.RequiresDlc();
+        if (NewAssist.RequiredDlc() != "")
+        {
+            AssistRequiresDlcAlertIcon.IsVisible = true;
+            AssistRequiredDlcText.Text = $"Requires DLC: {NewAssist.RequiredDlc()}";
+        }
+        else
+        {
+            AssistRequiresDlcAlertIcon.IsVisible = false;
+        }
     }
 }
 
@@ -164,5 +191,44 @@ public class ChangeCharacterEvent : UnanimatedEventBase
     {
         return $"Character,{Time + Chart.Metadata.ChartOffset}," +
                $"SetCharacter:{PrimaryCharacter.Name()}:{AssistCharacter.Name()}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "cch",
+            $"{Time - startTime}",
+            $"{(int)PrimaryCharacter}",
+            $"{(int)AssistCharacter}"
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 4)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new ChangeCharacterEvent
+            {
+                Time = long.Parse(chunks[1]),
+                PrimaryCharacter = (Character)int.Parse(chunks[2]),
+                AssistCharacter = (Character)int.Parse(chunks[3])
+            };
+            if (chunks.Length == 5)
+            {
+                e.EndTime = long.Parse(chunks[4]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

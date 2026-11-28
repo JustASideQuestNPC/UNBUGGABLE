@@ -12,6 +12,8 @@ namespace UNBUGGABLE.Views;
 
 public partial class MainWindow : Window
 {
+    private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+    
     public MainWindow()
     {
         InitializeComponent();
@@ -41,11 +43,12 @@ public partial class MainWindow : Window
 
     private void OnNoteViewerPointerMove(object? sender, PointerEventArgs e)
     {
-        ChartBuilder.ChartBuilder.MousePosition = e.GetPosition((Border)sender);
+        ChartBuilder.ChartBuilder.MousePosition = e.GetPosition((NoteViewer)sender);
     }
 
     private async void OnNoteViewerPointerPress(object? sender, PointerPressedEventArgs e)
     {
+        Logger.Debug(e.Properties.IsRightButtonPressed ? "right" : e.Properties.IsMiddleButtonPressed ? "middle" : "left");
         await InputManager.OnMousePress(e);
     }
 

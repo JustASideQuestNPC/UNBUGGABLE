@@ -33,9 +33,9 @@ public partial class NumberEntryDialog : BaseDialog<double>
     
     public async Task<Optional<double>> ShowAsync()
     {
-        App.DialogIsOpen = true;
+        ++App.NumDialogsOpen;
         var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
+        --App.NumDialogsOpen;
         return result;
     }
     

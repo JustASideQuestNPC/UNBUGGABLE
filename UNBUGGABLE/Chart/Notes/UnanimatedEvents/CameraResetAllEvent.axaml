@@ -13,9 +13,9 @@
     <Border Classes="Container">
         <StackPanel Width="400" Spacing="5">
             <TextBlock>unanimated: reset camera</TextBlock>
-            <StackPanel Orientation="Horizontal" Height="50">
+            <StackPanel Orientation="Horizontal" Height="50" Spacing="10">
                 <TextBlock>end time</TextBlock>
-                <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />
+                <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" Width="300" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Height="50">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">

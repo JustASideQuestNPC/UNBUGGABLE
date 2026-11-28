@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -10,9 +11,11 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
 public partial class CameraCustomRotateEventDialog : UnanimatedEventBaseDialog
 {
+    public long NewEndTime { get; private set; }
     public bool NewOffset => OffsetToggle.IsChecked ?? false;
     public bool NewUseStart => UseStartToggleButton.IsChecked ?? false;
     public bool NewInstant => InstantToggle.IsChecked ?? false;
+    public bool NewReverse => ReverseToggle.IsChecked ?? false;
 
     public Vector3D NewAngleVector => new((double)(XInput.Value ?? 0), (double)(YInput.Value ?? 0),
                                           (double)(ZInput.Value ?? 0));
@@ -20,16 +23,23 @@ public partial class CameraCustomRotateEventDialog : UnanimatedEventBaseDialog
     public Vector3D NewStartAngleVector => new((double)(StartXInput.Value ?? 0),
                                                 (double)(StartYInput.Value ?? 0),
                                                 (double)(StartZInput.Value ?? 0));
+    
+    private long _startTime;
 
-    public CameraCustomRotateEventDialog(bool offset, bool useStart, bool instant,
-        Vector3D angleVector, Vector3D startAngleVector)
+    public CameraCustomRotateEventDialog(long startTime, long endTime, bool offset, bool useStart,
+        bool instant, bool reverse, Vector3D angleVector, Vector3D startAngleVector)
     {
         InitializeComponent();
+        _startTime = startTime;
+        NewEndTime = endTime;
+        
+        EndTimeBox.Text = endTime.ToString();
         OffsetToggle.IsChecked = offset;
         UseStartToggleButton.IsChecked = useStart;
         StartPointContainer.IsVisible = useStart;
         StartPointContainer.IsEnabled = useStart;
         InstantToggle.IsChecked = instant;
+        ReverseToggle.IsChecked = reverse;
 
         XInput.Value = (decimal)angleVector.X;
         YInput.Value = (decimal)angleVector.Y;
@@ -44,6 +54,29 @@ public partial class CameraCustomRotateEventDialog : UnanimatedEventBaseDialog
         StartPointContainer.IsVisible = UseStartToggleButton.IsChecked ?? false;
         StartPointContainer.IsEnabled = UseStartToggleButton.IsChecked ?? false;
     }
+    
+    private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(EndTimeBox.Text) &&
+            long.TryParse(EndTimeBox.Text, out var endTime))
+        {
+            if (endTime > _startTime)
+            {
+                NewEndTime = endTime;
+                EndTimeBox.Text = endTime.ToString();
+            }
+            else if (endTime == 0)
+            {
+                NewEndTime = _startTime;
+                EndTimeBox.Text = _startTime.ToString();
+            }
+        }
+        else
+        {
+            NewEndTime = _startTime;
+            EndTimeBox.Text = _startTime.ToString();
+        }
+    }
 }
 
 public class CameraCustomRotateEvent : UnanimatedEventBase
@@ -55,26 +88,30 @@ public class CameraCustomRotateEvent : UnanimatedEventBase
     public Vector3D StartAngleVector { get; set; }
     public bool UseStart { get; set; }
     public new bool Instant { get; set; }
+    public bool Reverse { get; set; }
     
     // camera resets have nothing to edit, so this always returns null after initialization to
     // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new CameraCustomRotateEventDialog(Offset, UseStart, Instant, AngleVector,
-                                                             StartAngleVector);
+        var editDialog = new CameraCustomRotateEventDialog(Time, EndTime, Offset, UseStart, Instant,
+                                                           Reverse, AngleVector, StartAngleVector);
         var result = await editDialog.ShowAsync();
         if (result is { HasValue: true, Value: true } &&
             (editDialog.NewOffset != Offset || editDialog.NewUseStart != UseStart ||
-             editDialog.NewInstant != Instant || !editDialog.NewAngleVector.Equals(AngleVector) ||
+             editDialog.NewInstant != Instant || editDialog.NewReverse != Reverse ||
+             editDialog.NewEndTime != EndTime || !editDialog.NewAngleVector.Equals(AngleVector) ||
              !editDialog.NewStartAngleVector.Equals(StartAngleVector) || isNew))
         {
             return new CameraCustomRotateEvent
             {
                 Time = Time,
+                EndTime = editDialog.NewEndTime,
                 Offset = editDialog.NewOffset,
                 AngleVector = editDialog.NewAngleVector,
                 UseStart = editDialog.NewUseStart,
                 Instant = editDialog.NewInstant,
+                Reverse = editDialog.NewReverse,
                 StartAngleVector = editDialog.NewStartAngleVector
             };
         }
@@ -84,19 +121,81 @@ public class CameraCustomRotateEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        var eventString = $"Camera,{Time + Chart.Metadata.ChartOffset},";
-        eventString += Offset ? "CustomRotOffset," : "CustomRotTarget,";
+        var eventString = EndTime > Time ?
+            $"Camera,{Time + Chart.Metadata.ChartOffset},{EndTime + Chart.Metadata.ChartOffset}," :
+            $"Camera,{Time + Chart.Metadata.ChartOffset},";
+        eventString += Offset ? "CustomRotOffset:" : "CustomRotTarget:";
         eventString += $"{AngleVector.X}:{AngleVector.Y}:{AngleVector.Z}";
+        if (Reverse)
+        {
+            eventString += ":Reverse";
+        }
         if (Instant)
         {
             eventString += ":Instant";
         }
-
         if (UseStart)
         {
             eventString +=
                 $":StartPoint:{StartAngleVector.X}:{StartAngleVector.Y}:{StartAngleVector.Z}";
         }
         return eventString;
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "ccr",
+            $"{Time - startTime}",
+            $"{EndTime - startTime}",
+            Offset ? "1" : "0",
+            $"{AngleVector.X}:{AngleVector.Y}:{AngleVector.Z}",
+            Instant ? "1" : "0",
+            Reverse ? "1" : "0"
+        ];
+        if (UseStart)
+        {
+            chunks.Add($"{StartAngleVector.X}:{StartAngleVector.Y}:{StartAngleVector.Z}");
+        }
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 7 && chunks.Length != 8)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new CameraCustomRotateEvent
+            {
+                Time = long.Parse(chunks[1]),
+                EndTime = long.Parse(chunks[2]),
+                Offset = chunks[3] == "1",
+                AngleVector = new Vector3D(double.Parse(chunks[4].Split(':')[0]),
+                                           double.Parse(chunks[4].Split(':')[1]), 
+                                           double.Parse(chunks[4].Split(':')[2])),
+                Instant = chunks[5] == "1",
+                Reverse = chunks[6] == "1",
+                UseStart = chunks.Length == 8
+            };
+            
+            if (chunks.Length == 8)
+            {
+
+                e.StartAngleVector = new Vector3D(double.Parse(chunks[7].Split(':')[0]),
+                                                  double.Parse(chunks[7].Split(':')[1]),
+                                                  double.Parse(chunks[7].Split(':')[2]));
+            }
+
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

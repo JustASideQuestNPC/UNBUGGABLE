@@ -16,8 +16,8 @@
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: camera ease mode
             </TextBlock>
-            <TextBlock Grid.Row="1" Grid.Column="0">position</TextBlock>
-            <ComboBox Grid.Row="1" Grid.Column="1" Name="EaseModeSelectorBox"
+            <TextBlock Grid.Row="1" Grid.Column="0">mode</TextBlock>
+            <ComboBox Grid.Row="1" Grid.Column="1" Name="EaseModeSelectorBox" Width="400"
                       SelectionChanged="EaseModeSelectionChanged">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="events:EaseModeSelectorBoxItem">

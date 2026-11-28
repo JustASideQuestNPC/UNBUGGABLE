@@ -11,12 +11,14 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 internal class EventTypeAttribute : Attribute
 {
     public string Name { get; }
-    public Type? NoteClass { get; }
+    public string CopyPasteName { get; }
+    public Type? EventClass { get; }
     
-    internal EventTypeAttribute(string name, Type? noteClass)
+    internal EventTypeAttribute(string name, string copyPasteName, Type? eventClass)
     {
         Name = name;
-        NoteClass = noteClass;
+        CopyPasteName = copyPasteName;
+        EventClass = eventClass;
     }
 }
 
@@ -27,9 +29,14 @@ public static class EventTypes
         return GetAttr(t)?.Name ?? Enum.GetName(t) ?? "";
     }
 
-    public static Type? NoteClass(this EventType t)
+    public static string CopyPasteName(this EventType t)
     {
-        return GetAttr(t)?.NoteClass ?? null;
+        return GetAttr(t)?.CopyPasteName ?? Enum.GetName(t) ?? "";
+    }
+
+    public static Type? EventClass(this EventType t)
+    {
+        return GetAttr(t)?.EventClass ?? null;
     }
     
     private static EventTypeAttribute? GetAttr(EventType t)
@@ -51,25 +58,25 @@ public static class EventTypes
 /// </summary>
 public enum EventType
 {
-    [EventType("Reset Camera", typeof(CameraResetAllEvent))] CAMERA_RESET_ALL,
-    [EventType("Move Camera to Preset Position",
+    [EventType("Reset Camera", "cra", typeof(CameraResetAllEvent))] CAMERA_RESET_ALL,
+    [EventType("Move Camera to Preset Position", "cpp",
                typeof(CameraPresetPositionEvent))]CAMERA_PRESET_POSITION,
-    [EventType("Move Camera Horizontally", typeof(CameraHorizontalEvent))] CAMERA_HORIZONTAL,
-    [EventType("3D Camera Movement", typeof(CameraCustomPositionEvent))] CAMERA_CUSTOM_POSITION,
-    [EventType("Zoom Camera In/Out", typeof(CameraZoomEvent))] CAMERA_ZOOM,
-    [EventType("Basic Camera Rotation", typeof(CameraRotateEvent))] CAMERA_ROTATE,
-    [EventType("3D Camera Rotation", typeof(CameraCustomRotateEvent))] CAMERA_CUSTOM_ROTATE,
-    [EventType("Change Camera FOV", typeof(CameraFovEvent))] CAMERA_FOV,
-    [EventType("Change Camera Easing Mode", typeof(CameraEaseModeEvent))] CAMERA_EASE_MODE,
-    [EventType("Change Camera Easing Duration", typeof(CameraEaseDurationEvent))] CAMERA_EASE_TIME,
-    [EventType("Toggle Reduced Motion Settings", typeof(GameplayMotionEvent))] GAMEPLAY_MOTION,
-    [EventType("Change Primary/Assist Character", typeof(ChangeCharacterEvent))] CHARACTER_CHANGE,
-    [EventType("Change Stage", typeof(ChangeStageEvent))] STAGE_CHANGE,
-    [EventType("Lock UI Position", typeof(UiLockEvent))] UI_LOCK,
-    [EventType("Show/Hide UI Elements", typeof(UiShowHideEvent))] UI_SHOW_HIDE,
-    [EventType("Slide UI Elements In/Out", typeof(UiSlideEvent))] UI_SLIDE,
-    [EventType("Time and Weather", typeof(WeatherEvent))] WEATHER,
-    [EventType("Event Group", typeof(EventGroup))] EVENT_GROUP,
+    [EventType("Move Camera Horizontally", "chz", typeof(CameraHorizontalEvent))] CAMERA_HORIZONTAL,
+    [EventType("3D Camera Movement", "ccp", typeof(CameraCustomPositionEvent))] CAMERA_CUSTOM_POSITION,
+    [EventType("Zoom Camera In/Out", "czm", typeof(CameraZoomEvent))] CAMERA_ZOOM,
+    [EventType("Basic Camera Rotation", "crt", typeof(CameraRotateEvent))] CAMERA_ROTATE,
+    [EventType("3D Camera Rotation", "ccr", typeof(CameraCustomRotateEvent))] CAMERA_CUSTOM_ROTATE,
+    [EventType("Change Camera FOV", "cfv", typeof(CameraFovEvent))] CAMERA_FOV,
+    [EventType("Change Camera Easing Mode", "cem", typeof(CameraEaseModeEvent))] CAMERA_EASE_MODE,
+    [EventType("Change Camera Easing Duration", "ced", typeof(CameraEaseDurationEvent))] CAMERA_EASE_TIME,
+    [EventType("Toggle Reduced Motion Settings", "gpm", typeof(GameplayMotionEvent))] GAMEPLAY_MOTION,
+    [EventType("Change Primary/Assist Character", "cch", typeof(ChangeCharacterEvent))] CHARACTER_CHANGE,
+    [EventType("Change Stage", "cst", typeof(ChangeStageEvent))] STAGE_CHANGE,
+    [EventType("Lock UI Position", "uil", typeof(UiLockEvent))] UI_LOCK,
+    [EventType("Show/Hide UI Elements", "ush", typeof(UiShowHideEvent))] UI_SHOW_HIDE,
+    [EventType("Slide UI Elements In/Out", "usl", typeof(UiSlideEvent))] UI_SLIDE,
+    [EventType("Time and Weather", "vtw", typeof(WeatherEvent))] WEATHER,
+    [EventType("Event Group", "eg", typeof(UnanimatedEventGroup))] EVENT_GROUP
 }
 
 public class EventTypeSelectorBoxItem(EventType eventType)
@@ -80,15 +87,15 @@ public class EventTypeSelectorBoxItem(EventType eventType)
 
 public partial class ChooseEventTypeDialog : BaseDialog<EventType?>
 {
-    private ObservableCollection<EventTypeSelectorBoxItem> _triggerTypeSelectors = [];
+    private readonly ObservableCollection<EventTypeSelectorBoxItem> _triggerTypeSelectors = [];
 
-    public ChooseEventTypeDialog(bool includeEventGroup = true)
+    public ChooseEventTypeDialog(bool isFromEventGroup = false)
     {
         InitializeComponent();
 
         foreach (var triggerType in Enum.GetValues<EventType>())
         {
-            if (triggerType != EventType.EVENT_GROUP || includeEventGroup)
+            if (triggerType != EventType.EVENT_GROUP || !isFromEventGroup)
             {
                 _triggerTypeSelectors.Add(new EventTypeSelectorBoxItem(triggerType));
             }
@@ -99,9 +106,9 @@ public partial class ChooseEventTypeDialog : BaseDialog<EventType?>
     
     public async Task<Optional<EventType?>> ShowAsync()
     {
-        App.DialogIsOpen = true;
+        ++App.NumDialogsOpen;
         var result = await base.ShowAsync();
-        App.DialogIsOpen = false;
+        --App.NumDialogsOpen;
         return result;
     }
     

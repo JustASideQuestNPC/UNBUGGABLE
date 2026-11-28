@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -9,26 +10,23 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
 internal class StageAttribute : Attribute
 {
-    public string Name { get; }
+    public string DisplayName { get; }
     public string InternalName { get; }
-    public bool BaseGameAccessible { get; }
-    public bool RequiresDlc { get; }
+    public string RequiredDlc { get; }
     
-    internal StageAttribute(string name, string internalName, bool baseGameAccessible = true,
-        bool requiresDlc = false)
+    internal StageAttribute(string displayName, string internalName, string requiredDlc = "")
     {
         InternalName = internalName;
-        Name = name != "" ? name : internalName;
-        BaseGameAccessible = baseGameAccessible;
-        RequiresDlc = requiresDlc;
+        DisplayName = displayName != "" ? displayName : internalName;
+        RequiredDlc = requiredDlc;
     }
 }
 
 public static class Stages
 {
-    public static string Name(this Stage s)
+    public static string DisplayName(this Stage s)
     {
-        return GetAttr(s)?.Name ?? Enum.GetName(s) ?? "";
+        return GetAttr(s)?.DisplayName ?? Enum.GetName(s) ?? "";
     }
     
     public static string InternalName(this Stage s)
@@ -36,14 +34,9 @@ public static class Stages
         return GetAttr(s)?.InternalName ?? Enum.GetName(s) ?? "";
     }
     
-    public static bool BaseGameAccessible(this Stage s)
+    public static string RequiredDlc(this Stage s)
     {
-        return GetAttr(s)?.BaseGameAccessible ?? false;
-    }
-    
-    public static bool RequiresDlc(this Stage s)
-    {
-        return GetAttr(s)?.RequiresDlc ?? false;
+        return GetAttr(s)?.RequiredDlc ?? "";
     }
     
     private static StageAttribute? GetAttr(Stage s)
@@ -72,6 +65,7 @@ public enum Stage
     [Stage("City Hideout", "LoadingDockInterior")] LOADING_DOCK,
     [Stage("Recording Studio", "RecordingStudio")] RECORDING_STUDIO,
     [Stage("Overpass", "CityStreet")] CITY_STREET,
+    [Stage("City Center", "CityCenter")] CITY_CENTER,
     [Stage("Underground Show", "RichPeopleConcert")] RICH_PEOPLE_CONCERT,
     [Stage("Alleyway Show", "AlleywayStage")] ALLEYWAY,
     [Stage("Warehouse Show", "WarehouseStage")] WAREHOUSE,
@@ -84,21 +78,21 @@ public enum Stage
     [Stage("Greenscreen", "GreenscreenRhythm")] GREENSCREEN,
     [Stage("Playback", "PlaybackStage")] PLAYBACK,
     // requires jamie paige dlc
-    [Stage("Birdbrain", "BirdBrainRhythm", true, true)] BIRDBRAIN,
+    [Stage("Orchard", "BirdBrainRhythm", "Jamie Paige")] BIRDBRAIN,
     // also requires jamie page
-    [Stage("Women Wrestling", "WomenWrestlingRhythm", true, true)] WOMEN_WRESTLING,
+    [Stage("Squared Circle", "WomenWrestlingRhythm", "Jamie Paige")] WOMEN_WRESTLING,
     // used by both noisz stages, enables fade-to-black and the alternate spike sprite
-    [Stage("Noisz", "NOISZRhythm", false)] NOISZ,
+    [Stage("Noisz", "NOISZRhythm")] NOISZ,
     // used by proper rhythm (tutorial), black background and nothing else
-    [Stage("Tutorial", "TutorialRhythm", false)] TUTORIAL,
+    [Stage("Tutorial", "TutorialRhythm")] TUTORIAL,
     // used by waiting (lumena-tan remix), uses the train station stage and applies a filter
-    [Stage("Train Station (Pixelated)", "TrainStationRhythmPixel", false)] TRAIN_STATION_PIXEL,
+    [Stage("Train Station (Pixelated)", "TrainStationRhythmPixel")] TRAIN_STATION_PIXEL,
 }
 
 public class StageSelectorBoxItem(Stage stage)
 {
     public readonly Stage Stage = stage;
-    public string Name => stage.Name();
+    public string Name => stage.DisplayName();
 }
 
 public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
@@ -122,7 +116,15 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
         }
         StageSelectorBox.ItemsSource = _stageSelectors;
         StageSelectorBox.SelectedIndex = Math.Max((int)currentStage - 1, 0);
-        RequiresDlcAlertIcon.IsVisible = currentStage.RequiresDlc();
+        if (currentStage.RequiredDlc() != "")
+        {
+            RequiresDlcAlertIcon.IsVisible = true;
+            RequiredDlcText.Text = $"Requires DLC: {currentStage.RequiredDlc()}";
+        }
+        else
+        {
+            RequiresDlcAlertIcon.IsVisible = false;
+        }
     }
 
     private void StageSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -133,7 +135,15 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
         }
 
         NewStage = ((StageSelectorBoxItem)StageSelectorBox.SelectionBoxItem).Stage;
-        RequiresDlcAlertIcon.IsVisible = NewStage.RequiresDlc();
+        if (NewStage.RequiredDlc() != "")
+        {
+            RequiresDlcAlertIcon.IsVisible = true;
+            RequiredDlcText.Text = $"Requires DLC: {NewStage.RequiredDlc()}";
+        }
+        else
+        {
+            RequiresDlcAlertIcon.IsVisible = false;
+        }
     }
 }
 
@@ -161,5 +171,38 @@ public class ChangeStageEvent : UnanimatedEventBase
     public override string ToEventString()
     {
         return $"StageScene,{Time + Chart.Metadata.ChartOffset},{Stage.InternalName()}";
+    }
+    
+    public override string ToCopyPasteString(long startTime)
+    {
+        List<string> chunks =
+        [
+            "cst",
+            $"{Time - startTime}",
+            $"{(int)Stage}"
+        ];
+        return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
+    {
+        if (chunks.Length != 3)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new ChangeStageEvent
+            {
+                Time = long.Parse(chunks[1]),
+                Stage = (Stage)int.Parse(chunks[2])
+            };
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

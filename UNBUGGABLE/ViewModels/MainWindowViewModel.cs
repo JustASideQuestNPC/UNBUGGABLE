@@ -15,6 +15,7 @@ using AvaloniaDialogs.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DialogHostAvalonia;
+using Microsoft.VisualBasic.CompilerServices;
 using UNBUGGABLE;
 using UNBUGGABLE.ChartBuilder;
 using UNBUGGABLE.ChartBuilder.Commands;
@@ -91,6 +92,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private bool _placementPriorityListEnabled = false;
     [ObservableProperty] private int _sliderIncrement = 5;
     [ObservableProperty] private Border _eventIndicator = new();
+    [ObservableProperty] private bool _showUnanimatedInfo = false;
+    [ObservableProperty] private string _stageNameText = "";
+    [ObservableProperty] private string _cameraPositionText = "";
+    [ObservableProperty] private string _cameraAngleText = "";
     
     [ObservableProperty]
     private ObservableCollection<PlacementPriorityListEntry> _activePriorityListEntries = [];
@@ -180,6 +185,22 @@ public partial class MainWindowViewModel : ViewModelBase
                     CopState.RIGHT => "Right",
                     _ => "Dead"
                 };
+
+                StageNameText = GamePreview.CurrentStageName;
+                
+                CameraPositionText = $"{GamePreview.CameraPosition.X:0.00}, " +
+                                     $"{GamePreview.CameraPosition.Y:0.00}, " +
+                                     $"{GamePreview.CameraPosition.Z:0.00}";
+                
+                CameraAngleText = $"{GamePreview.CameraAngle.X:0.00}, " +
+                                  $"{GamePreview.CameraAngle.Y:0.00}, " +
+                                  $"{GamePreview.CameraAngle.Z:0.00}";
+
+                ShowUnanimatedInfo = Chart.Metadata.UnanimatedConfig.Enabled;
+            }
+            else
+            {
+                ShowUnanimatedInfo = false;
             }
         };
         frameTimer.Start();
