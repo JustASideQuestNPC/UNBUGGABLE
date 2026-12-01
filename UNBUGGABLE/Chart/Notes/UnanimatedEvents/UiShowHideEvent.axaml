@@ -10,7 +10,7 @@
     </UserControl.Styles>
     
     <Border Classes="Container">
-        <Grid RowDefinitions="50, 50, 50, 50, 50, 50, 50, 50, 50, 50"
+        <Grid RowDefinitions="50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50"
               ColumnDefinitions="Auto, 80, 10, Auto, 80" RowSpacing="5"
               ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
@@ -33,12 +33,12 @@
             <Button Grid.Row="2" Grid.Column="4" Name="VignetteToggle" Click="ToggleButtonClick">
                 <TextBlock Name="VignetteToggleText">none</TextBlock>
             </Button>
-            <TextBlock Grid.Row="3" Grid.Column="0">left judgement</TextBlock>
+            <TextBlock Grid.Row="3" Grid.Column="0">left judgement line</TextBlock>
             <Button Grid.Row="3" Grid.Column="1" Name="LeftJudgementToggle"
                     Click="ToggleButtonClick">
                 <TextBlock Name="LeftJudgementToggleText">none</TextBlock>
             </Button>
-            <TextBlock Grid.Row="3" Grid.Column="3">right judgment</TextBlock>
+            <TextBlock Grid.Row="3" Grid.Column="3">right judgment line</TextBlock>
             <Button Grid.Row="3" Grid.Column="4" Name="RightJudgementToggle"
                     Click="ToggleButtonClick">
                 <TextBlock Name="RightJudgementToggleText">none</TextBlock>
@@ -76,10 +76,14 @@
             <Button Grid.Row="7" Grid.Column="4" Name="MeasureBarsToggle" Click="ToggleButtonClick">
                 <TextBlock Name="MeasureBarsToggleText">none</TextBlock>
             </Button>
-            <TextBlock Grid.Row="8" Grid.Column="0">end time</TextBlock>
-            <TextBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Name="EndTimeBox"
+            <TextBlock Grid.Row="8" Grid.Column="1">judgements</TextBlock>
+            <Button Grid.Row="8" Grid.Column="2" Name="JudgementsToggle" Click="ToggleButtonClick">
+                <TextBlock Name="JudgementsToggleText">none</TextBlock>
+            </Button>
+            <TextBlock Grid.Row="9" Grid.Column="0">end time</TextBlock>
+            <TextBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" Name="EndTimeBox"
                      LostFocus="EndTimeBoxLostFocus" />
-            <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
+            <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />
                 </Button>

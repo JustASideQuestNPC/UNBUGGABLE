@@ -85,6 +85,7 @@ public static partial class Chart
             public bool Enabled = false;
             public bool ShowBackgroundVideo = false;
             public Stage DefaultStage = Stage.NONE;
+            public CountdownConfigEvent CountdownConfig = new();
         }
         
         public string SongName = "";
@@ -178,28 +179,6 @@ public static partial class Chart
         get => _metadata;
         set
         {
-            UnsavedChanges = _metadata.SongName != value.SongName ||
-                             _metadata.ArtistName != value.ArtistName ||
-                             _metadata.CoverArtistName != value.CoverArtistName ||
-                             _metadata.CharterName != value.CharterName ||
-                             _metadata.FlavorText != value.FlavorText ||
-                             _metadata.DifficultySlot != value.DifficultySlot ||
-                             _metadata.DifficultyName != value.DifficultyName ||
-                             _metadata.DifficultyLevel != value.DifficultyLevel ||
-                             _metadata.ChartOffset != value.ChartOffset ||
-                             _metadata.PreviewStartTime != value.PreviewStartTime ||
-                             _metadata.UnanimatedConfig.Enabled != value.UnanimatedConfig.Enabled ||
-                             _metadata.UnanimatedConfig.ShowBackgroundVideo !=
-                                value.UnanimatedConfig.ShowBackgroundVideo ||
-                             _metadata.UnanimatedConfig.DefaultStage !=
-                                value.UnanimatedConfig.DefaultStage;
-            
-            // metadata was unchanged, so updates can be skipped
-            if (!UnsavedChanges)
-            {
-                return;
-            }
-            
             // technically the chart can only be saved if it has a difficulty slot, but the way the
             // enum is set up makes it impossible to not have one
             var canSave = (_metadata.SongName != "" && _metadata.ArtistName != "" &&
@@ -228,7 +207,7 @@ public static partial class Chart
                 {
                     foreach (var label in _labels)
                     {
-                        label.Time -= delta;
+                        label.Time += delta;
                     }
                 }
                 
@@ -248,6 +227,8 @@ public static partial class Chart
             {
                 ChartBuilder.ChartBuilder.SetBreakpoint(prevBreakpoint, false);
             }
+            
+            Metadata.UnanimatedConfig.CountdownConfig = value.UnanimatedConfig.CountdownConfig;
             
             UpdateWindowTitle();
         }
@@ -2821,6 +2802,28 @@ public static partial class Chart
             await writer.WriteLineAsync(
                 $"UNANIMATED,0,DefaultStageScene:" +
                 $"{Metadata.UnanimatedConfig.DefaultStage.InternalName()}");
+        }
+        
+        var countdownConfig = Metadata.UnanimatedConfig.CountdownConfig;
+        if (countdownConfig.CountdownMode == CountdownMode.NONE)
+        {
+            await writer.WriteLineAsync("UNANIMATED,0,DisableCountdown");
+        }
+        else if (countdownConfig.CountdownMode == CountdownMode.CUSTOM)
+        {
+            var numberFormat = new NumberFormatInfo
+            {
+                NumberDecimalSeparator = "."
+            };
+            var beatLength = countdownConfig.Bpm != 0 ? 60000 / countdownConfig.Bpm :
+                _bpmRegions[0].MsPerBeat;
+            List<string> chunks = [
+                countdownConfig.EndTime.ToString(),
+                countdownConfig.LeadInTime.ToString(),
+                beatLength.ToString(numberFormat),
+                string.Join('|', countdownConfig.BeatNumbers)
+            ];
+            await writer.WriteLineAsync($"UNANIMATED,0,CustomCountdown:{string.Join(':', chunks)}");
         }
 
         foreach (var eventNote in UnanimatedEvents)

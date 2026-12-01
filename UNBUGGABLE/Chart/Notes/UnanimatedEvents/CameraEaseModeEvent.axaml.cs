@@ -86,10 +86,10 @@ public enum EaseMode
     [EaseMode("Flash (In/Out)", "InOutFlash")] FLASH_IN_OUT,
 }
 
-public class EaseModeSelectorBoxItem(EaseMode position)
+public class EaseModeSelectorBoxItem(EaseMode Mode)
 {
-    public readonly EaseMode Position = position;
-    public string Name => Position.Name();
+    public readonly EaseMode Mode = Mode;
+    public string Name => Mode.Name();
 }
 
 public partial class CameraEaseModeEventDialog : UnanimatedEventBaseDialog
@@ -113,12 +113,12 @@ public partial class CameraEaseModeEventDialog : UnanimatedEventBaseDialog
     
     private void EaseModeSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (e == null || e.AddedItems.Count == 0)
+        if (EaseModeSelectorBox.SelectionBoxItem == null || e.AddedItems.Count == 0)
         {
             return;
         }
 
-        NewEaseMode = ((EaseModeSelectorBoxItem)EaseModeSelectorBox.SelectionBoxItem).Position;
+        NewEaseMode = ((EaseModeSelectorBoxItem)EaseModeSelectorBox.SelectionBoxItem).Mode;
     }
 }
 

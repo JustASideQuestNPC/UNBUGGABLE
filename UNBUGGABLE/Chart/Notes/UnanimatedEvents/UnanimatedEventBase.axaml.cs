@@ -127,6 +127,7 @@ public abstract class UnanimatedEventBase
                         if (s.InternalName() == chunks[2])
                         {
                             stage = s;
+                            break;
                         }
                     }
 
@@ -259,6 +260,47 @@ public abstract class UnanimatedEventBase
                                 LockUi = setting
                             };
                         }
+                    }
+                    break;
+                case "BackgroundVideo":
+                    if (eventParams[0] == "Show")
+                    {
+                        eventNote = new BgVideoShowHideEvent
+                        {
+                            Time = startTime,
+                            ShowVideo = true
+                        };
+                    }
+                    else if (eventParams[0] == "Hide")
+                    {
+                        eventNote = new BgVideoShowHideEvent
+                        {
+                            Time = startTime,
+                            ShowVideo = false
+                        };
+                    }
+                    else if (eventParams[0] == "AspectRatioMode")
+                    {
+                        AspectRatio? ratio = null;
+                        foreach (var r in Enum.GetValues<AspectRatio>())
+                        {
+                            if (r.InternalName() == eventParams[1])
+                            {
+                                ratio = r;
+                                break;
+                            }
+                        }
+                        
+                        if (ratio == null)
+                        {
+                            break;
+                        }
+                        
+                        eventNote = new BgVideoAspectRatioEvent
+                        {
+                            Time = startTime,
+                            AspectRatio = ratio.Value
+                        };
                     }
                     break;
             }

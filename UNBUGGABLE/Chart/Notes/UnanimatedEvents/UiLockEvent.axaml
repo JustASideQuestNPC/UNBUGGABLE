@@ -15,8 +15,10 @@
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: lock/unlock ui
             </TextBlock>
-            <TextBlock Grid.Row="1" Grid.Column="0">lock ui</TextBlock>
-            <ToggleButton Grid.Row="1" Grid.Column="1" Name="LockUiToggle" />
+            <TextBlock Grid.Row="1" Grid.Column="0">ui</TextBlock>
+            <Button Grid.Row="1" Grid.Column="1" Name="LockUiToggle" Click="LockUiToggleClick">
+                <TextBlock Name="ButtonText" />
+            </Button>
             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />

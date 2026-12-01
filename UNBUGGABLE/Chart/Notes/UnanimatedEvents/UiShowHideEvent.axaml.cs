@@ -94,6 +94,8 @@ public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
             value.Name() : "none";
         MeasureBarsToggleText.Text = showHideStates.TryGetValue("MeasureBars", out value) ?
             value.Name() : "none";
+        JudgementsToggleText.Text = showHideStates.TryGetValue("Judgements", out value) ?
+            value.Name() : "none";
     }
     
     private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -121,7 +123,11 @@ public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
     
     private void ToggleButtonClick(object? sender, RoutedEventArgs e)
     {
-        var button = (Button)e.Source;
+        if (e.Source is not Button button)
+        {
+            return;
+        }
+
         var dictKey = button.Name switch
         {
             "AccuracyToggle" => "Accuracy",
@@ -138,6 +144,7 @@ public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
             "SpeedLinesToggle" => "SpeedLines",
             "UpNextToggle" => "UpNextIndicators",
             "NotesToggle" => "Notes",
+            "JudgementsToggle" => "Judgements",
             _ => throw new Exception("Invalid toggle button")
         };
 
@@ -165,7 +172,8 @@ public class UiShowHideEvent : UnanimatedEventBase
         "Reticle",
         "Score",
         "SpeedLines",
-        "UpNextIndicators"
+        "UpNextIndicators",
+        "Judgements"
     ];
     
     public override EventType EventType => EventType.UI_SHOW_HIDE;

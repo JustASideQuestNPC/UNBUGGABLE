@@ -1,0 +1,64 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:events="clr-namespace:UNBUGGABLE.Notes.UnanimatedEvents"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="UNBUGGABLE.Notes.UnanimatedEvents.CountdownConfigDialog">
+    <UserControl.Styles>
+        <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
+    </UserControl.Styles>
+    
+    <Border Classes="Container" Width="440">
+        <StackPanel Spacing="5">
+            <TextBlock>countdown config</TextBlock>
+            <ComboBox HorizontalAlignment="Stretch" Name="ModeSelectorBox"
+                      SelectionChanged="ModeSelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="events:CountdownModeSelectorBoxItem">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Grid Name="BeatNumbersContainer" RowDefinitions="50 50 50 50"
+                  ColumnDefinitions="Auto *" ColumnSpacing="10" RowSpacing="5">
+                <TextBlock Grid.Row="0" Grid.Column="0">lead in time</TextBlock>
+                <TextBox Grid.Row="0" Grid.Column="1" Name="LeadInTimeBox"
+                         LostFocus="LeadInTimeBoxLostFocus" />
+                <TextBlock Grid.Row="1" Grid.Column="0" TextWrapping="NoWrap">bpm
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            Set to 0 to use the first bpm in the chart.
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </TextBlock>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Name="BpmBox" AllowSpin="False"
+                               ShowButtonSpinner="False" Minimum="0" />
+                <TextBlock Grid.Row="2" Grid.Column="0" TextWrapping="NoWrap">beat numbers
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            Which numbers show on each beat (separated by commas).
+                            Use 0 to skip a beat and -1 to clear the countdown text.
+                            The base game counter is "1,0,2,0,1,2,3,4"
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </TextBlock>
+                <TextBox Grid.Row="2" Grid.Column="1" Name="BeatNumbersBox"
+                         LostFocus="BeatNumberBoxLostFocus" />
+                <TextBlock Grid.Row="3" Grid.Column="0">end time</TextBlock>
+                <TextBox Grid.Row="3" Grid.Column="1" Name="EndTimeBox"
+                         LostFocus="EndTimeBoxLostFocus" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Height="50">
+                <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
+                    <materialIcons:MaterialIcon Kind="Check" />
+                </Button>
+    
+                <Button Classes="SquareIconButton" Click="CancelButtonClick">
+                    <materialIcons:MaterialIcon Kind="Cancel" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

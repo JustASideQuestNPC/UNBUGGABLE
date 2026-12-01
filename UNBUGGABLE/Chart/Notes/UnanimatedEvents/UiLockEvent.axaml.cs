@@ -14,12 +14,19 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
 public partial class UiLockEventDialog : UnanimatedEventBaseDialog
 {
-    public bool NewLockUi => LockUiToggle.IsChecked ?? false;
+    public bool NewLockUi { get; private set; }
     
     public UiLockEventDialog(bool lockUi)
     {
         InitializeComponent();
-        LockUiToggle.IsChecked = lockUi;
+        NewLockUi = lockUi;
+        ButtonText.Text = NewLockUi ? "lock" : "unlock";
+    }
+
+    private void LockUiToggleClick(object? sender, RoutedEventArgs e)
+    {
+        NewLockUi = !NewLockUi;
+        ButtonText.Text = NewLockUi ? "lock" : "unlock";
     }
 }
 

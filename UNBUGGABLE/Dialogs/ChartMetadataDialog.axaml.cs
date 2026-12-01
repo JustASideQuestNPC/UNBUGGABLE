@@ -19,6 +19,9 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
     private DifficultySlot _difficultySlot;
     private double _initialOffset;
     
+    public CountdownConfigEvent CountdownConfig { get; private set; }
+    public bool CountdownConfigEdited { get; private set; } = false;
+    
     public ChartMetadataDialog(Chart.MetadataContainer currentMetadata)
     {
         InitializeComponent();
@@ -58,6 +61,8 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
         UnanimatedShowBackgroundVideoToggle.IsChecked =
             currentMetadata.UnanimatedConfig.ShowBackgroundVideo;
         
+        CountdownConfig = currentMetadata.UnanimatedConfig.CountdownConfig;
+        
         foreach (var stage in Enum.GetValues<Stage>())
         {
             _stageSelectors.Add(new StageSelectorBoxItem(stage));
@@ -84,6 +89,10 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
         ++App.NumDialogsOpen;
         var result = await base.ShowAsync();
         --App.NumDialogsOpen;
+        if (result.HasValue)
+        {
+            result.Value.UnanimatedConfig.CountdownConfig = CountdownConfig;
+        }
         return result;
     }
 
@@ -185,6 +194,16 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
         else
         {
             DefaultStageRequiresDlcAlertIcon.IsVisible = false;
+        }
+    }
+
+    private async void CountdownConfigButtonClick(object? sender, RoutedEventArgs e)
+    {
+        var newConfig = await CountdownConfig.ShowEditDialog();
+        if (newConfig != null)
+        {
+            CountdownConfig = (CountdownConfigEvent)newConfig;
+            CountdownConfigEdited = true;
         }
     }
 }

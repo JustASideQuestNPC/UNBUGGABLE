@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using UNBUGGABLE.ConfigParser;
 using UNBUGGABLE.Notes;
+using UNBUGGABLE.Notes.UnanimatedEvents;
 
 namespace UNBUGGABLE.ChartBuilder.Commands;
 
@@ -51,8 +52,8 @@ public class PasteNotesCommand : ICommand
     
     public PasteNotesCommand(List<NoteBase> notes)
     {
-        // if we only pasted unanimated events, don't remove notes and stack unanimated events
-        if (notes.All(n => n.Type is NoteType.UNANIMATED_EVENT_GROUP))
+        // if we only pasted unanimated events or camera changes, never remove notes
+        if (notes.All(n => n.Lane is NoteLane.UNANIMATED or NoteLane.CAMERA))
         {
             _addedNotes = [];
             foreach (var note in notes)
@@ -465,7 +466,16 @@ public class NudgeNotesCommand(List<(NoteBase, int, int)> nudges) : ICommand
         foreach (var nudge in nudges)
         {
             nudge.Item1.Time += nudge.Item2;
-            if (!nudge.Item1.Instant)
+            if (nudge.Item1.Type is NoteType.UNANIMATED_EVENT_GROUP)
+            {
+                foreach (var e in ((UnanimatedEventGroup)nudge.Item1).Events)
+                {
+                    e.Time += nudge.Item2;
+                    e.EndTime += nudge.Item2;
+                }
+                ((UnanimatedEventGroup)nudge.Item1).UpdateEndTime();
+            }
+            else if (!nudge.Item1.Instant)
             {
                 nudge.Item1.EndTime += nudge.Item3;
             }
@@ -478,7 +488,16 @@ public class NudgeNotesCommand(List<(NoteBase, int, int)> nudges) : ICommand
         foreach (var nudge in nudges)
         {
             nudge.Item1.Time -= nudge.Item2;
-            if (!nudge.Item1.Instant)
+            if (nudge.Item1.Type is NoteType.UNANIMATED_EVENT_GROUP)
+            {
+                foreach (var e in ((UnanimatedEventGroup)nudge.Item1).Events)
+                {
+                    e.Time -= nudge.Item2;
+                    e.EndTime -= nudge.Item2;
+                }
+                ((UnanimatedEventGroup)nudge.Item1).UpdateEndTime();
+            }
+            else if (!nudge.Item1.Instant)
             {
                 nudge.Item1.EndTime -= nudge.Item3;
             }

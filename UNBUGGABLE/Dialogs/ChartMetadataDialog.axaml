@@ -58,7 +58,7 @@
                           IsCheckedChanged="UnanimatedToggleClicked"
                           IsEnabled="True" IsVisible="True"/>
             
-            <Grid Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" RowDefinitions="50, 50"
+            <Grid Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" RowDefinitions="50, 50, 50"
                   ColumnDefinitions="Auto, 400" RowSpacing="5" ColumnSpacing="10"
                   Name="UnanimatedConfigContainer">
                 <TextBlock Grid.Row="0" Grid.Column="0">background video</TextBlock>
@@ -81,6 +81,10 @@
                         </ToolTip.Tip>
                     </materialIcons:MaterialIcon>
                 </StackPanel>
+                <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                        Click="CountdownConfigButtonClick">
+                    <TextBlock>configure countdown</TextBlock>
+                </Button>
             </Grid>
             
             <StackPanel Grid.Row="11" Grid.Column="0" Orientation="Horizontal">

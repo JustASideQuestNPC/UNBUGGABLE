@@ -390,13 +390,11 @@ public static class ChartBuilder
 
     public static async Task EditBpmRegion(BpmRegion region)
     {
-        var bpm = await new NumberEntryDialog("edit bpm change",
-                                              Math.Round(region.Bpm, 2)).ShowAsync();
-        if (bpm.HasValue && bpm.Value.SoftNotEquals(region.Bpm, 0.0001))
+        var bpm = await new NumberEntryDialog("edit bpm change", region.Bpm).ShowAsync();
+        if (bpm is { HasValue: true, Value: > 0.0 } && bpm.Value != region.Bpm)
         {
             // setting a region's bpm to the same as the previous region merges them
-            if (region.Previous != null &&
-                bpm.Value.SoftEquals(region.Previous.Bpm, 0.0001))
+            if (region.Previous != null && bpm.Value == region.Previous.Bpm)
             {
                 ChartBuilderCommandInvoker.Execute(new RemoveBpmRegionCommand(region));
             }
@@ -599,7 +597,7 @@ public static class ChartBuilder
         else
         {
             var bpm = await new NumberEntryDialog("add bpm change").ShowAsync();
-            if (bpm.HasValue && bpm.Value != 0.0)
+            if (bpm is { HasValue: true, Value: > 0.0 })
             {
                 ChartBuilderCommandInvoker.Execute(new AddBpmRegionCommand(time, bpm.Value));
             }
@@ -808,7 +806,8 @@ public static class ChartBuilder
         List<NoteBase> notes_ = [];
         if (SelectedNotes.Count > 0)
         {
-            notes_ = [..SelectedNotes];
+            notes_ = SelectedNotes.Where(n => n.Type is not NoteType.UNANIMATED_EVENT_GROUP)
+                                  .ToList();
         }
         else if (Chart.GetNotesAtCurrentTime().Count > 0)
         {
@@ -1189,9 +1188,34 @@ public static class ChartBuilder
         {
             Logger.Debug("Adjusted note time from {0} to {1}", note.Time, nearestStart);
             note.Time = nearestStart;
+            if (note.Type == NoteType.UNANIMATED_EVENT_GROUP)
+            {
+                foreach (var e in ((UnanimatedEventGroup)note).Events)
+                {
+                    e.Time = nearestStart;
+                }
+            }
         }
 
-        if (!note.Instant)
+        if (note.Type == NoteType.UNANIMATED_EVENT_GROUP)
+        {
+            foreach (var e in ((UnanimatedEventGroup)note).Events)
+            {
+                var nearestEnd =
+                    Chart.GetSnapTimeWithinThreshold(
+                        e.EndTime,
+                        Config.Settings.PasteAdjustThreshold,
+                        Config.Settings.PasteAdjustSearchesAllSnapLineSets);
+                if (nearestEnd != -1 && nearestEnd != e.EndTime)
+                {
+                    Logger.Debug("Adjusted event end time from {0} to {1}", note.Time,
+                                 nearestEnd);
+                    e.EndTime = nearestEnd;
+                }
+            }
+            ((UnanimatedEventGroup)note).UpdateEndTime();
+        }
+        else if (!note.Instant)
         {
             var nearestEnd =
                 Chart.GetSnapTimeWithinThreshold(

@@ -75,7 +75,7 @@ public partial class EventGroupDialog : UnanimatedEventBaseDialog
 
     private async void AddEventButtonClick(object? sender, RoutedEventArgs e)
     {
-        var eventType = await new ChooseEventTypeDialog(true).ShowAsync();
+        var eventType = await new ChooseEventTypeDialog().ShowAsync();
         if (eventType != null && eventType is { HasValue: true, Value: not null })
         {
             var eventClass = ((EventType)eventType.Value).EventClass();

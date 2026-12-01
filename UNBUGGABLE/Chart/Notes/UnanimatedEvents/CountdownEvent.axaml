@@ -1,0 +1,48 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:events="clr-namespace:UNBUGGABLE.Notes.UnanimatedEvents"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="UNBUGGABLE.Notes.UnanimatedEvents.CountdownEventDialog">
+    <UserControl.Styles>
+        <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
+    </UserControl.Styles>
+    
+    <Border Classes="Container">
+        <StackPanel Spacing="5">
+            <TextBlock>countdown</TextBlock>
+            <ComboBox HorizontalAlignment="Stretch" Name="TypeSelectorBox"
+                      SelectionChanged="TypeSelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="events:CountdownTypeSelectorBoxItem">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ToolTip.Tip>
+                    Count: Shows number and plays sound
+                    Tick: Only plays sound
+                    Display: Only shows number
+                    Text: Shows custom text
+                </ToolTip.Tip>
+            </ComboBox>
+            <Grid Name="BeatNumbersContainer" RowDefinitions="50 50 50 50"
+                  ColumnDefinitions="Auto *" ColumnSpacing="10">
+            </Grid>
+            <StackPanel Orientation="Horizontal" Height="50" Spacing="10">
+                <TextBlock>end time</TextBlock>
+                <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Height="50">
+                <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
+                    <materialIcons:MaterialIcon Kind="Check" />
+                </Button>
+    
+                <Button Classes="SquareIconButton" Click="CancelButtonClick">
+                    <materialIcons:MaterialIcon Kind="Cancel" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

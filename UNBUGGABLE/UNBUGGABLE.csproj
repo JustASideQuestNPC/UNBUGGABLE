@@ -134,5 +134,29 @@
         <DependentUpon>EventGroup.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CountdownConfig.axaml.cs">
+        <DependentUpon>CountdownConfig.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CountdownEvent.axaml.cs">
+        <DependentUpon>CountdownEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\BgVideoShowHideEvent.axaml.cs">
+        <DependentUpon>BgVideoShowHideEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\BgVideoAspectRatioEvent.axaml.cs">
+        <DependentUpon>BgVideoAspectRatioEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\ShowHideAssistCharacterEvent.axaml.cs">
+        <DependentUpon>ShowHideAssistCharacter.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\PrimaryCharacterOpacityEvent.axaml.cs">
+        <DependentUpon>CharacterMainOpacity.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 </Project>
