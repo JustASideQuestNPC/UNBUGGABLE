@@ -194,6 +194,7 @@ public class UiShowHideEvent : UnanimatedEventBase
         ["Score"] = ShowHideState.NONE,
         ["SpeedLines"] = ShowHideState.NONE,
         ["UpNextIndicators"] = ShowHideState.NONE,
+        ["Judgements"] = ShowHideState.NONE,
     };
     
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
@@ -275,6 +276,57 @@ public class UiShowHideEvent : UnanimatedEventBase
         }
         
         return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams.Length != 2 || (eventParams[0] != "Show" && eventParams[0] != "Hide"))
+        {
+            return null;
+        }
+        
+        var affectedElements = eventParams[1].Split('|');
+        if (affectedElements.Any(e => !UiElementNames.Contains(e)))
+        {
+            return null;
+        }
+
+        Dictionary<string, ShowHideState> showHideStates = new();
+        foreach (var e in UiElementNames)
+        {
+            if (affectedElements.Contains(e))
+            {
+                showHideStates[e] = eventParams[0] == "Show" ? ShowHideState.SHOW :
+                    ShowHideState.HIDE;
+            }
+            else
+            {
+                showHideStates[e] = ShowHideState.NONE;
+            }
+        }
+
+        return new UiShowHideEvent
+        {
+            Time = startTime,
+            EndTime = endTime,
+            ShowHideStates = showHideStates
+        };
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)

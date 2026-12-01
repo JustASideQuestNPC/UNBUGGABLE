@@ -83,7 +83,7 @@ public partial class CountdownConfigDialog : UnanimatedEventBaseDialog
         }
         
         ModeSelectorBox.ItemsSource = _modeSelectors;
-        ModeSelectorBox.SelectedIndex = Math.Max((int)currentMode - 1, 0);
+        ModeSelectorBox.SelectedIndex = (int)currentMode;
         
         BeatNumbersContainer.IsVisible = NewMode == CountdownMode.CUSTOM;
         BeatNumbersContainer.IsEnabled = NewMode == CountdownMode.CUSTOM;
@@ -194,12 +194,17 @@ public class CountdownConfigEvent : UnanimatedEventBase
 
     public override string ToEventString()
     {
-        return $"";
+        return "";
     }
     
     public override string ToCopyPasteString(long startTime)
     {
         return "";
+    }
+
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        return null;
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)

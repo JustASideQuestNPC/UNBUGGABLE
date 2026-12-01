@@ -79,6 +79,45 @@ public class GameplayMotionEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["Gameplay", _, _])
+        {
+            return null;
+        }
+
+        var newEvent = new GameplayMotionEvent
+        {
+            Time = startTime
+        };
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams.Length != 2)
+        {
+            return null;
+        }
+
+        if (bool.TryParse(eventParams[1], out var setting))
+        {
+            switch (eventParams[0])
+            {
+                case "ScreenShake":
+                    newEvent.ScreenShake = setting;
+                    break;
+                case "ScreenRot":
+                    newEvent.Rotation = setting;
+                    break;
+                case "ScreenZoom":
+                    newEvent.Zoom = setting;
+                    break;
+                default:
+                    return null;
+            }
+        }
+        
+        return newEvent;
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3)

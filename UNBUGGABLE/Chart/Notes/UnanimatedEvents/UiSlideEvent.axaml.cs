@@ -240,6 +240,58 @@ public class UiSlideEvent : UnanimatedEventBase
         
         return string.Join(',', chunks);
     }
+    
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams.Length != 2 ||
+            (eventParams[0] != "SlideIn" && eventParams[0] != "SlideOut"))
+        {
+            return null;
+        }
+        
+        var affectedElements = eventParams[1].Split('|');
+        if (affectedElements.Any(e => !UiElementNames.Contains(e)))
+        {
+            return null;
+        }
+
+        Dictionary<string, SlideState> slideStates = new();
+        foreach (var e in UiElementNames)
+        {
+            if (affectedElements.Contains(e))
+            {
+                slideStates[e] = eventParams[0] == "SlideIn" ? SlideState.IN :
+                    SlideState.OUT;
+            }
+            else
+            {
+                slideStates[e] = SlideState.NONE;
+            }
+        }
+
+        return new UiSlideEvent
+        {
+            Time = startTime,
+            EndTime = endTime,
+            SlideStates = slideStates
+        };
+    }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {

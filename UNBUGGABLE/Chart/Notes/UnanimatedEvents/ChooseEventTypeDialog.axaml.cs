@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using AvaloniaDialogs.Views;
+using NAudio.Midi;
 
 namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
@@ -88,6 +89,8 @@ public enum EventType
                typeof(ShowHideAssistCharacterEvent))] CHARACTER_SHOW_HIDE_ASSIST,
     [EventType("Set Primary Character Opacity", "cso",
                typeof(PrimaryCharacterOpacityEvent))] PRIMARY_CHARACTER_OPACITY,
+    [EventType("Custom Countdown", "ccd", typeof(CountdownEvent))] COUNTDOWN,
+    [EventType("Pulse UI", "pui", typeof(UiPulseEvent))] UI_PULSE,
 }
 
 public class EventTypeSelectorBoxItem(EventType eventType)

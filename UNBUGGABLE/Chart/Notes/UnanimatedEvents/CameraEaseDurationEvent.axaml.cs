@@ -76,6 +76,31 @@ public class CameraEaseDurationEvent : UnanimatedEventBase
         ];
         return string.Join(',', chunks);
     }
+    
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["Camera", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["EaseTime", _])
+        {
+            return null;
+        }
+        
+        if (long.TryParse(eventParams[1], out var duration))
+        {
+            return new CameraEaseDurationEvent
+            {
+                Time = startTime,
+                Duration = duration
+            };
+        }
+
+        return null;
+    }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {

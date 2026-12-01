@@ -161,6 +161,40 @@ public class CameraEaseModeEvent : UnanimatedEventBase
         ];
         return string.Join(',', chunks);
     }
+    
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["Camera", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["EaseMode", _])
+        {
+            return null;
+        }
+        
+        EaseMode? easeMode = null;
+        foreach (var e in Enum.GetValues<EaseMode>())
+        {
+            if (e.InternalName() == eventParams[1])
+            {
+                easeMode = e;
+            }
+        }
+
+        if (easeMode == null)
+        {
+            return null;
+        }
+
+        return new CameraEaseModeEvent
+        {
+            Time = startTime,
+            EaseMode = (EaseMode)easeMode
+        };
+    }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {

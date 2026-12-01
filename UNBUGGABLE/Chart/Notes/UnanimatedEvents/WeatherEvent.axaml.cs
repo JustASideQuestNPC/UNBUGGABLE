@@ -176,6 +176,57 @@ public class WeatherEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Visuals")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        
+        if (eventParams[0] == "TimeAndWeather")
+        {
+            if (eventParams.Length != 2)
+            {
+                return null;
+            }
+            
+            Weather? weather = null;
+            foreach (var w in Enum.GetValues<Weather>())
+            {
+                if (w.InternalName() == eventParams[1])
+                {
+                    weather = w;
+                }
+            }
+
+            if (weather == null)
+            {
+                return null;
+            }
+
+            return new WeatherEvent
+            {
+                Time = startTime,
+                EndTime = endTime,
+                Weather = weather.Value
+            };
+        }
+
+        return null;
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3 && chunks.Length != 4)

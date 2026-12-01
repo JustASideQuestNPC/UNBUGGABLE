@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -113,6 +114,41 @@ public class CameraFovEvent : UnanimatedEventBase
             chunks.Add($"{EndTime - startTime}");
         }
         return string.Join(',', chunks);
+    }
+
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams.Length < 2 || eventParams.Length > 3 ||
+            !double.TryParse(eventParams[1], out var amount) ||
+            (eventParams[0] != "FovTarget" && eventParams[0] != "FovOffset"))
+        {
+            return null;
+        }
+
+        return new CameraFovEvent
+        {
+            Time = startTime,
+            EndTime = endTime,
+            Fov = amount,
+            Offset = eventParams[0] == "FovOffset",
+            Reverse = eventParams.Contains("Reverse")
+        };
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)

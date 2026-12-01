@@ -158,5 +158,9 @@
         <DependentUpon>CharacterMainOpacity.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\UiPulseEvent.axaml.cs">
+        <DependentUpon>UiPulseEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 </Project>

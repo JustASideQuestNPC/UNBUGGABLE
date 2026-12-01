@@ -27,9 +27,16 @@
                     Text: Shows custom text
                 </ToolTip.Tip>
             </ComboBox>
-            <Grid Name="BeatNumbersContainer" RowDefinitions="50 50 50 50"
-                  ColumnDefinitions="Auto *" ColumnSpacing="10">
-            </Grid>
+            <StackPanel Name="CountNumberContainer" Orientation="Horizontal" Height="50"
+                        Spacing="10">
+                <TextBlock>end time</TextBlock>
+                <NumericUpDown Name="CountNumberBox" ParsingNumberStyle="Integer" />
+            </StackPanel>
+            <StackPanel Name="CustomTextContainer" Orientation="Horizontal" Height="50"
+                        Spacing="10">
+                <TextBlock>end time</TextBlock>
+                <TextBox Name="CustomTextBox" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal" Height="50" Spacing="10">
                 <TextBlock>end time</TextBlock>
                 <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />

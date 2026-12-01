@@ -69,6 +69,31 @@ public class ShowHideAssistCharacterEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["Character", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["ShowAssist", _])
+        {
+            return null;
+        }
+
+        if (bool.TryParse(eventParams[1], out var setting))
+        {
+            return new ShowHideAssistCharacterEvent
+            {
+                Time = startTime,
+                ShowAssist = setting
+            };
+        }
+
+        return null;
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3)

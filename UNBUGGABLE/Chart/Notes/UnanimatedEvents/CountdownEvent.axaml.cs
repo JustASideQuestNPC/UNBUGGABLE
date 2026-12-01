@@ -49,21 +49,25 @@ public enum CountdownType
     [CountdownType("Text")] TEXT
 }
 
-public class CountdownTypeSelectorBoxItem(CountdownType mode)
+public class CountdownTypeSelectorBoxItem(CountdownType type)
 {
-    public readonly CountdownType Mode = mode;
-    public string Name => mode.DisplayName();
+    public readonly CountdownType Type = type;
+    public string Name => Type.DisplayName();
 }
 
 public partial class CountdownEventDialog : UnanimatedEventBaseDialog
 {
     public long NewEndTime { get; private set; }
+    public CountdownType NewType { get; private set; }
+    public int NewCountNumber => (int)(CountNumberBox.Value ?? 0);
+    public string NewCustomText => CustomTextBox.Text ?? "";
     
     private readonly long _startTime;
     
     private readonly ObservableCollection<CountdownTypeSelectorBoxItem> _typeSelectors = [];
     
-    public CountdownEventDialog(long startTime, long endTime)
+    public CountdownEventDialog(long startTime, long endTime, CountdownType currentType,
+        int countNumber, string customText)
     {
         InitializeComponent();
         _startTime = startTime;
@@ -73,6 +77,18 @@ public partial class CountdownEventDialog : UnanimatedEventBaseDialog
         {
             _typeSelectors.Add(new CountdownTypeSelectorBoxItem(type));
         }
+        
+        TypeSelectorBox.ItemsSource = _typeSelectors;
+        TypeSelectorBox.SelectedIndex = (int)currentType;
+        CountNumberBox.Value = countNumber;
+        CustomTextBox.Text = customText;
+        
+        CountNumberContainer.IsVisible =
+            currentType is CountdownType.COUNT or CountdownType.DISPLAY;
+        CountNumberContainer.IsEnabled = 
+            currentType is CountdownType.COUNT or CountdownType.DISPLAY;
+        CustomTextContainer.IsVisible = currentType == CountdownType.TEXT;
+        CustomTextContainer.IsEnabled = currentType == CountdownType.TEXT;
     }
     
     private void TypeSelectionChanged(object? sender, SelectionChangedEventArgs? e)
@@ -82,9 +98,12 @@ public partial class CountdownEventDialog : UnanimatedEventBaseDialog
             return;
         }
 
-        // NewMode = ((CountdownModeSelectorBoxItem)ModeSelectorBox.SelectionBoxItem).Mode;
-        // BeatNumbersContainer.IsVisible = NewMode == CountdownMode.CUSTOM;
-        // BeatNumbersContainer.IsEnabled = NewMode == CountdownMode.CUSTOM;
+        NewType = ((CountdownTypeSelectorBoxItem)TypeSelectorBox.SelectionBoxItem).Type;
+        
+        CountNumberContainer.IsVisible = NewType is CountdownType.COUNT or CountdownType.DISPLAY;
+        CountNumberContainer.IsEnabled = NewType is CountdownType.COUNT or CountdownType.DISPLAY;
+        CustomTextContainer.IsVisible = NewType == CountdownType.TEXT;
+        CustomTextContainer.IsEnabled = NewType == CountdownType.TEXT;
     }
     
     private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -116,20 +135,27 @@ public class CountdownEvent : UnanimatedEventBase
     public override EventType EventType => EventType.CAMERA_ZOOM;
     
     public CountdownType Type { get; set; } = CountdownType.COUNT;
+    public int CountNumber { get; set; } = -1;
+    public string CustomText { get; set; } = "";
     
     // camera resets have nothing to edit, so this always returns null after initialization to
     // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new CountdownEventDialog(Time, EndTime);
+        var editDialog = new CountdownEventDialog(Time, EndTime, Type, CountNumber, CustomText);
         var result = await editDialog.ShowAsync();
         if (result is { HasValue: true, Value: true } &&
-            (editDialog.NewEndTime != EndTime || isNew))
+            (editDialog.NewEndTime != EndTime || editDialog.NewType != Type ||
+             editDialog.NewCountNumber != CountNumber || editDialog.NewCustomText != CustomText ||
+             isNew))
         {
             return new CountdownEvent
             {
                 Time = Time,
-                EndTime = editDialog.NewEndTime
+                EndTime = editDialog.NewEndTime,
+                Type = editDialog.NewType,
+                CountNumber = editDialog.NewCountNumber,
+                CustomText = editDialog.NewCustomText
             };
         }
 
@@ -138,48 +164,84 @@ public class CountdownEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        return "";
+        var eventString = EndTime > Time ?
+            $"Countdown,{Time + Chart.Metadata.ChartOffset}," +
+                $"{EndTime + Chart.Metadata.ChartOffset}," :
+            $"Countdown,{Time + Chart.Metadata.ChartOffset},";
+
+        eventString += Type switch
+        {
+            CountdownType.COUNT => $"Count:{CountNumber}",
+            CountdownType.TICK => "Tick",
+            CountdownType.DISPLAY => $"Display:{CountNumber}",
+            CountdownType.TEXT => $"Text:{CustomText}",
+            _ => throw new ArgumentOutOfRangeException()
+        };
+        
+        return eventString;
     }
     
     public override string ToCopyPasteString(long startTime)
     {
-        List<string> chunks =
-        [
-            "cdn",
-            $"{Time - startTime}"
-        ];
-        if (EndTime > Time)
+        return "todo figure out how tf to serialize custom text";
+    }
+
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Countdown")
         {
-            chunks.Add($"{EndTime - startTime}");
+            return null;
         }
-        return string.Join(',', chunks);
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        switch (eventParams[0])
+        {
+            case "Count":
+            case "Display":
+                if (eventParams.Length != 2 || !int.TryParse(eventParams[1], out var count))
+                {
+                    return null;
+                }
+
+                return new CountdownEvent
+                {
+                    Time = startTime,
+                    EndTime = endTime,
+                    Type = eventParams[0] == "Count" ? CountdownType.COUNT : CountdownType.DISPLAY,
+                    CountNumber = count
+                };
+            case "Tick":
+                return new CountdownEvent
+                {
+                    Time = startTime,
+                    EndTime = endTime,
+                    Type = CountdownType.TICK
+                };
+            case "Text":
+                return new CountdownEvent
+                {
+                    Time = startTime,
+                    EndTime = endTime,
+                    Type = CountdownType.TEXT,
+                    CustomText = eventParams.Length == 2 ? eventParams[1] : ""
+                };
+            default:
+                return null;
+        }
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
-        if (chunks.Length != 5 && chunks.Length != 6)
-        {
-            return null;
-        }
-
-        try
-        {
-            var e = new CameraZoomEvent
-            {
-                Time = long.Parse(chunks[1]),
-                Offset = chunks[2] == "1",
-                Reverse = chunks[3] == "1",
-                Zoom = double.Parse(chunks[4])
-            };
-            if (chunks.Length == 6)
-            {
-                e.EndTime = long.Parse(chunks[5]);
-            }
-            return e;
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
+        return null;
     }
 }

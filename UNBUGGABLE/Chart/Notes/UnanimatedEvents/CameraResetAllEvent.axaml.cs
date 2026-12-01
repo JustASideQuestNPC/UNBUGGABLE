@@ -90,6 +90,36 @@ public class CameraResetAllEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams is not ["Reset"])
+        {
+            return null;
+        }
+        
+        return new CameraResetAllEvent
+        {
+            Time = startTime,
+            EndTime = endTime
+        };
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 2 && chunks.Length != 3)

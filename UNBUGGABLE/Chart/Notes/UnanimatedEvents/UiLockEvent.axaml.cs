@@ -67,6 +67,31 @@ public class UiLockEvent : UnanimatedEventBase
         ];
         return string.Join(',', chunks);
     }
+    
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["UI", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["ForceLockedUI", _])
+        {
+            return null;
+        }
+        
+        if (bool.TryParse(eventParams[1], out var setting))
+        {
+            return new UiLockEvent
+            {
+                Time = startTime,
+                LockUi = setting
+            };
+        }
+
+        return null;
+    }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {

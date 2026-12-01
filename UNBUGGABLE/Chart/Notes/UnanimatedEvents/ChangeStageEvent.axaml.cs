@@ -184,6 +184,35 @@ public class ChangeStageEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["StageScene", _, _])
+        {
+            return null;
+        }
+        
+        Stage? stage = null;
+        foreach (var s in Enum.GetValues<Stage>())
+        {
+            if (s.InternalName() == chunks[2])
+            {
+                stage = s;
+                break;
+            }
+        }
+
+        if (stage == null)
+        {
+            return null;
+        }
+
+        return new ChangeStageEvent
+        {
+            Time = startTime,
+            Stage = stage.Value
+        };
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3)

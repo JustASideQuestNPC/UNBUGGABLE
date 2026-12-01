@@ -205,6 +205,47 @@ public class ChangeCharacterEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["Character", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["SetCharacter", _, _])
+        {
+            return null;
+        }
+        
+        Character? primaryCharacter = null;
+        Character? assistCharacter = null;
+        foreach (var c in Enum.GetValues<Character>())
+        {
+            if (c.Name() == eventParams[1])
+            {
+                primaryCharacter = c;
+            }
+
+            if (c.Name() == eventParams[2])
+            {
+                assistCharacter = c;
+            }
+        }
+
+        if (primaryCharacter == null || assistCharacter == null)
+        {
+            return null;
+        }
+        
+        return new ChangeCharacterEvent
+        {
+            Time = startTime,
+            PrimaryCharacter = primaryCharacter.Value,
+            AssistCharacter = assistCharacter.Value
+        };
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 4)

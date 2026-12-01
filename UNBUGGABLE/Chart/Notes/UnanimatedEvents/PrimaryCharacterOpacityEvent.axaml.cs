@@ -100,6 +100,42 @@ public class PrimaryCharacterOpacityEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams is not ["SetOpacity", _])
+        {
+            return null;
+        }
+        
+        if (!double.TryParse(eventParams[1], out var opacity) || opacity < 0 || opacity > 1)
+        {
+            return null;
+        }
+
+        return new PrimaryCharacterOpacityEvent
+        {
+            Time = endTime,
+            EndTime = endTime,
+            Opacity = opacity
+        };
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3 && chunks.Length != 4)

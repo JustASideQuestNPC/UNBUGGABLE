@@ -135,6 +135,41 @@ public class BgVideoAspectRatioEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if (chunks is not ["BackgroundVideo", _, _])
+        {
+            return null;
+        }
+        
+        var eventParams = chunks[2].Split(':');
+        if (eventParams is not ["AspectRatioMode", _])
+        {
+            return null;
+        }
+        
+        AspectRatio? ratio = null;
+        foreach (var r in Enum.GetValues<AspectRatio>())
+        {
+            if (r.InternalName() == eventParams[1])
+            {
+                ratio = r;
+                break;
+            }
+        }
+
+        if (ratio != null)
+        {
+            return new BgVideoAspectRatioEvent
+            {
+                Time = startTime,
+                AspectRatio = ratio.Value
+            };
+        }
+
+        return null;
+    }
+
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
         if (chunks.Length != 3)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -159,6 +160,72 @@ public class CameraCustomRotateEvent : UnanimatedEventBase
             chunks.Add($"{StartAngleVector.X}:{StartAngleVector.Y}:{StartAngleVector.Z}");
         }
         return string.Join(',', chunks);
+    }
+    
+    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    {
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        {
+            return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
+        }
+        
+        var eventParams = chunks[^1].Split(':');
+        if (eventParams[0] == "CustomRotTarget" || eventParams[0] == "CustomRotOffset")
+        {
+            if (eventParams.Length < 4 || !double.TryParse(eventParams[1], out var x) ||
+                !double.TryParse(eventParams[2], out var y) ||
+                !double.TryParse(eventParams[3], out var z))
+            {
+                return null;
+            }
+            
+            double? startX = null, startY = null, startZ = null;
+            if (eventParams.Length > 8 && eventParams.Contains("StartPoint"))
+            {
+                var si = Array.FindIndex(eventParams, s => s == "StartPoint");
+                if (si == -1 || si + 3 >= eventParams.Length)
+                {
+                    return null;
+                }
+
+                if (double.TryParse(eventParams[si + 1], out var _x) &&
+                    double.TryParse(eventParams[si + 2], out var _y) &&
+                    double.TryParse(eventParams[si + 3], out var _z))
+                {
+                    startX = _x;
+                    startY = _y;
+                    startZ = _z;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+
+            return new CameraCustomRotateEvent
+            {
+                Time = startTime,
+                EndTime = endTime,
+                AngleVector = new Vector3D(x, y, z),
+                UseStart = eventParams.Contains("StartPoint"),
+                StartAngleVector = new Vector3D(startX ?? x, startY ?? y, startZ ?? z),
+                Instant = eventParams.Contains("Instant"),
+                Reverse = eventParams.Contains("Reverse"),
+                Offset = eventParams[0] == "CustomCameraOffset"
+            };
+        }
+
+        return null;
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
