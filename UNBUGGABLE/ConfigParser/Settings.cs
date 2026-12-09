@@ -287,6 +287,9 @@ public class Settings
     [JsonRequired][JsonPropertyName("enableUnanimated")]
     public bool EnableUnanimated { get; set; } = false;
     
+    [JsonRequired][JsonPropertyName("secretUnanimatedEvents")]
+    public bool SecretUnanimatedEvents { get; set; } = false;
+    
     [JsonRequired][JsonPropertyName("showNoteTimestamps")]
     public bool ShowNoteTimestamps { get; set; } = false;
     

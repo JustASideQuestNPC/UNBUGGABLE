@@ -14,7 +14,7 @@
         <StackPanel Width="400" Spacing="5">
             <TextBlock>unanimated: camera ease duration</TextBlock>
             <StackPanel Orientation="Horizontal" Height="50">
-                <TextBlock>end time</TextBlock>
+                <TextBlock>duration</TextBlock>
                 <TextBox Name="DurationBox" LostFocus="DurationBoxLostFocus" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Height="50">

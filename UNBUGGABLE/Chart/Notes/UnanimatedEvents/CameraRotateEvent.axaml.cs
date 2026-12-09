@@ -116,8 +116,8 @@ public class CameraRotateEvent : UnanimatedEventBase
         }
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
         {

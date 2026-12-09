@@ -215,7 +215,7 @@ public class UiSlideEvent : UnanimatedEventBase
             lines.Add(lineStart + "SlideOut:" + string.Join('|', slideOutElements));
         }
         
-        return string.Join("\r\n", lines);
+        return lines.Count == 0 ? "" : string.Join("\r\n", lines);
     }
     
     public override string ToCopyPasteString(long startTime)
@@ -240,10 +240,10 @@ public class UiSlideEvent : UnanimatedEventBase
         
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
-        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "UI")
         {
             return null;
         }
@@ -320,5 +320,19 @@ public class UiSlideEvent : UnanimatedEventBase
         {
             return null;
         }
+    }
+
+    protected override bool MergeWith(UnanimatedEventBase other_)
+    {
+        var other = (UiSlideEvent)other_;
+        foreach (var (key, value) in other.SlideStates)
+        {
+            if (SlideStates[key] == SlideState.NONE)
+            {
+                SlideStates[key] = value;
+            }
+        }
+
+        return true;
     }
 }

@@ -16,7 +16,7 @@
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: time and weather (experimental)
             </TextBlock>
-            <TextBlock Grid.Row="1" Grid.Column="0">position</TextBlock>
+            <TextBlock Grid.Row="1" Grid.Column="0">time/weather</TextBlock>
             <ComboBox Grid.Row="1" Grid.Column="1" Name="WeatherSelectorBox"
                       SelectionChanged="WeatherSelectionChanged">
                 <ComboBox.ItemTemplate>

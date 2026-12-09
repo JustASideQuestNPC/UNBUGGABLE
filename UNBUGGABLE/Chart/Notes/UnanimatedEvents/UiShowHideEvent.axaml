@@ -76,12 +76,16 @@
             <Button Grid.Row="7" Grid.Column="4" Name="MeasureBarsToggle" Click="ToggleButtonClick">
                 <TextBlock Name="MeasureBarsToggleText">none</TextBlock>
             </Button>
-            <TextBlock Grid.Row="8" Grid.Column="1">judgements</TextBlock>
-            <Button Grid.Row="8" Grid.Column="2" Name="JudgementsToggle" Click="ToggleButtonClick">
+            <TextBlock Grid.Row="8" Grid.Column="0">judgements</TextBlock>
+            <Button Grid.Row="8" Grid.Column="1" Name="JudgementsToggle" Click="ToggleButtonClick">
                 <TextBlock Name="JudgementsToggleText">none</TextBlock>
             </Button>
+            <TextBlock Grid.Row="8" Grid.Column="3">hit effects</TextBlock>
+            <Button Grid.Row="8" Grid.Column="4" Name="HitEffectsToggle" Click="ToggleButtonClick">
+                <TextBlock Name="HitEffectsToggleText">none</TextBlock>
+            </Button>
             <TextBlock Grid.Row="9" Grid.Column="0">end time</TextBlock>
-            <TextBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" Name="EndTimeBox"
+            <TextBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="4" Name="EndTimeBox"
                      LostFocus="EndTimeBoxLostFocus" />
             <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">

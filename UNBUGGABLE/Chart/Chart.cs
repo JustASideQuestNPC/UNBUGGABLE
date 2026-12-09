@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -84,6 +85,7 @@ public static partial class Chart
         {
             public bool Enabled = false;
             public bool ShowBackgroundVideo = false;
+            public bool DisableMouseMovement = false;
             public Stage DefaultStage = Stage.NONE;
             public CountdownConfigEvent CountdownConfig = new();
         }
@@ -2508,7 +2510,7 @@ public static partial class Chart
 
             if (!hasCharterName)
             {
-                errorMessages.Add("Charter Name");
+                errorMessages.Add("Charter DisplayName");
             }
 
             if (!hasDifficulty)
@@ -2550,13 +2552,15 @@ public static partial class Chart
                 {
                     Metadata.UnanimatedConfig.Enabled = true;
                 }
-                
-                if (lines[i].Contains("ShowBackgroundVideo"))
+                else if (lines[i].Contains("ShowBackgroundVideo"))
                 {
                     Metadata.UnanimatedConfig.ShowBackgroundVideo = true;
                 }
-
-                if (lines[i].Contains("DefaultStageScene"))
+                else if (lines[i].Contains("DisableMouseMovement"))
+                {
+                    Metadata.UnanimatedConfig.DisableMouseMovement = true;
+                }
+                else if (lines[i].Contains("DefaultStageScene"))
                 {
                     // the default stage is always at the end of the setup event
                     var stageName = lines[i].Split(":")[lines[i].Split(":").Length - 1].Trim();
@@ -2576,6 +2580,37 @@ public static partial class Chart
                     {
                         errors.Add($"Invalid default stage: \"{stageName}\"");
                         Logger.Debug("invalid default stage: \"{0}\"", stageName);
+                    }
+                }
+                else if (lines[i].Contains("DisableCountdown"))
+                {
+                    Metadata.UnanimatedConfig.CountdownConfig.CountdownMode = CountdownMode.NONE;
+                }
+                else if (lines[i].Contains("CustomCountdown"))
+                {
+                    var countdownConfig = new CountdownConfigEvent
+                    {
+                        CountdownMode = CountdownMode.CUSTOM
+                    };
+                    
+                    // custom countdown is more complicated and requires actual event parsing stuff
+                    var eventParams = lines[i].Split(',')[lines[i].Split(',').Length - 1]
+                                              .Split(':');
+                    try
+                    {
+                        countdownConfig.EndTime = long.Parse(eventParams[1].Trim());
+                        countdownConfig.LeadInTime = long.Parse(eventParams[2].Trim());
+                        countdownConfig.Bpm = double.Parse(eventParams[3].Trim());
+                        var beatNumberStrings = eventParams[4].Split(new [] { '|', ';' });
+                        foreach (var beatNumberString in beatNumberStrings)
+                        {
+                            countdownConfig.BeatNumbers.Add(int.Parse(beatNumberString.Trim()));
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        errors.Add($"Could not parse custom countdown: \"{e.Message}\"");
+                        Logger.Debug("could not parse custom countdown: \"{0}\"", e.Message);
                     }
                 }
             }
@@ -2826,11 +2861,22 @@ public static partial class Chart
             await writer.WriteLineAsync($"UNANIMATED,0,CustomCountdown:{string.Join(':', chunks)}");
         }
 
+        if (Metadata.UnanimatedConfig.DisableMouseMovement)
+        {
+            await writer.WriteLineAsync("UNANIMATED,0,DisableMouseMovement");
+        }
+
         foreach (var eventNote in UnanimatedEvents)
         {
             if (((UnanimatedEventGroup)eventNote).Events.Count > 0)
             {
-                await writer.WriteLineAsync(((UnanimatedEventGroup)eventNote).ToEventString());
+                var eventString = ((UnanimatedEventGroup)eventNote).ToEventString();
+                // a couple event types will return empty strings if their settings would do nothing
+                // in-game
+                if (eventString != "")
+                {
+                    await writer.WriteLineAsync(eventString);
+                }
             }
         }
     }

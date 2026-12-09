@@ -14,9 +14,9 @@
         <Grid RowDefinitions="50, 50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
               ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
-                unanimated: change camera fov
+                unanimated: primary character opacity
             </TextBlock>
-            <TextBlock Grid.Row="1" Grid.Column="0">fov</TextBlock>
+            <TextBlock Grid.Row="1" Grid.Column="0">opacity</TextBlock>
             <NumericUpDown Grid.Row="1" Grid.Column="1" Increment="0.1" Minimum="0" Maximum="1"
                            Name="OpacityInput" />
             <TextBlock Grid.Row="2" Grid.Column="0">end time</TextBlock>

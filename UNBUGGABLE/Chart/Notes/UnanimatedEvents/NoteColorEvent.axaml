@@ -1,0 +1,93 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:cp="clr-namespace:AvaloniaColorPicker;assembly=AvaloniaColorPicker"
+             xmlns:events="clr-namespace:UNBUGGABLE.Notes.UnanimatedEvents"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="UNBUGGABLE.Notes.UnanimatedEvents.NoteColorEventDialog">
+    <UserControl.Styles>
+        <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
+    </UserControl.Styles>
+    
+    <Border Classes="Container">
+        <Grid RowDefinitions="50, 50, 50, 50, 50, 50, 50, 50, 50, 50"
+              ColumnDefinitions="Auto, 10, Auto, 60, Auto, 60" RowSpacing="5"
+              ColumnSpacing="10">
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
+                unanimated: note colors
+            </TextBlock>
+            
+            <DockPanel VerticalSpacing="10" Grid.Row="1" Grid.Column="0" Grid.RowSpan="6">
+                <cp:ColorCanvasControls DockPanel.Dock="Top" Name="ColorCanvas" />
+                <DockPanel DockPanel.Dock="Bottom" Height="40" HorizontalSpacing="20">
+                    <cp:CurrentColorPreview DockPanel.Dock="Left" Name="ColorPreview" />
+                    <cp:HexControl DockPanel.Dock="Right" Name="ColorCodeBox" />
+                </DockPanel>
+            </DockPanel>
+            
+            <Grid Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="4" RowDefinitions="*"
+                  ColumnDefinitions="Auto *" ColumnSpacing="15">
+                <TextBlock Grid.Row="0" Grid.Column="0">note types</TextBlock>
+                <Rectangle Grid.Row="0" Grid.Column="1" Height="2"
+                           Fill="{DynamicResource Dialogs.TextColor}"
+                           VerticalAlignment="Center" HorizontalAlignment="Stretch" />
+            </Grid>
+            <TextBlock Grid.Row="2" Grid.Column="2">normal</TextBlock>
+            <ToggleButton Grid.Row="2" Grid.Column="3" Name="NormalNoteToggle" />
+            <TextBlock Grid.Row="2" Grid.Column="4">double</TextBlock>
+            <ToggleButton Grid.Row="2" Grid.Column="5" Name="DoubleNoteToggle" />
+            <TextBlock Grid.Row="3" Grid.Column="2">freestyle/mash</TextBlock>
+            <ToggleButton Grid.Row="3" Grid.Column="3" Name="CenterNoteToggle" />
+            <TextBlock Grid.Row="3" Grid.Column="4">spike</TextBlock>
+            <ToggleButton Grid.Row="3" Grid.Column="5" Name="SpikeToggle" />
+            
+            <Grid Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="4" RowDefinitions="*"
+                  ColumnDefinitions="Auto *" ColumnSpacing="15">
+                <TextBlock Grid.Row="0" Grid.Column="0">lanes</TextBlock>
+                <Rectangle Grid.Row="0" Grid.Column="1" Height="2"
+                           Fill="{DynamicResource Dialogs.TextColor}"
+                           VerticalAlignment="Center" HorizontalAlignment="Stretch" />
+            </Grid>
+            <TextBlock Grid.Row="5" Grid.Column="2">top left</TextBlock>
+            <ToggleButton Grid.Row="5" Grid.Column="3" Name="TopLeftToggle" />
+            <TextBlock Grid.Row="5" Grid.Column="4">top right</TextBlock>
+            <ToggleButton Grid.Row="5" Grid.Column="5" Name="TopRightToggle" />
+            <TextBlock Grid.Row="6" Grid.Column="2">center left</TextBlock>
+            <ToggleButton Grid.Row="6" Grid.Column="3" Name="CenterLeftToggle" />
+            <TextBlock Grid.Row="6" Grid.Column="4">center right</TextBlock>
+            <ToggleButton Grid.Row="6" Grid.Column="5" Name="CenterRightToggle" />
+            <TextBlock Grid.Row="7" Grid.Column="2">bottom left</TextBlock>
+            <ToggleButton Grid.Row="7" Grid.Column="3" Name="BottomLeftToggle" />
+            <TextBlock Grid.Row="7" Grid.Column="4">bottom right</TextBlock>
+            <ToggleButton Grid.Row="7" Grid.Column="5" Name="BottomRightToggle" />
+            
+            <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="5" Orientation="Horizontal"
+                        Height="50" Spacing="10">
+                <TextBlock>preset color</TextBlock>
+                <ComboBox Width="150" Name="PresetSelectorBox"
+                          SelectionChanged="PresetSelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="events:NoteColorPresetSelectorBoxItem">
+                            <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Panel Width="20" /> <!-- spacer -->
+                <TextBlock>end time</TextBlock>
+                <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" Width="300" />
+            </StackPanel>
+            <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" 
+                        Height="50">
+                <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
+                    <materialIcons:MaterialIcon Kind="Check" />
+                </Button>
+    
+                <Button Classes="SquareIconButton" Click="CancelButtonClick">
+                    <materialIcons:MaterialIcon Kind="Cancel" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

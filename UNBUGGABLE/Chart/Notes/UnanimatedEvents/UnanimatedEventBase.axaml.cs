@@ -105,7 +105,7 @@ public abstract class UnanimatedEventBase
         // loaded event and merge stacked ones
         if (events.Count > 1)
         {
-            var loopBreakout = 100;
+            var loopBreakout = 10000;
 
             bool eventsUpdated;
             do
@@ -119,64 +119,10 @@ public abstract class UnanimatedEventBase
                     var next = events[j + 1];
 
                     if (current.EventType == next.EventType && current.Time == next.Time &&
-                        current.EndTime == next.EndTime)
+                        current.EndTime == next.EndTime && current.MergeWith(next))
                     {
-                        switch (current.EventType)
-                        {
-                            case EventType.UI_SHOW_HIDE:
-                                var currentShowHide = (UiShowHideEvent)current;
-                                var nextShowHide = (UiShowHideEvent)next;
-                                foreach (var (k, v) in nextShowHide.ShowHideStates)
-                                {
-                                    if (currentShowHide.ShowHideStates[k] == ShowHideState.NONE)
-                                    {
-                                        currentShowHide.ShowHideStates[k] = v;
-                                    }
-                                }
-
-                                ++j;
-                                eventsUpdated = true;
-                                break;
-                            case EventType.UI_SLIDE:
-                                var currentSlide = (UiSlideEvent)current;
-                                var nextSlide = (UiSlideEvent)next;
-                                foreach (var (k, v) in nextSlide.SlideStates)
-                                {
-                                    if (currentSlide.SlideStates[k] == SlideState.NONE)
-                                    {
-                                        currentSlide.SlideStates[k] = v;
-                                    }
-                                }
-
-                                ++j;
-                                eventsUpdated = true;
-                                break;
-                            case EventType.GAMEPLAY_MOTION:
-                                var currentGameplayMotion = (GameplayMotionEvent)current;
-                                var nextGameplayMotion = (GameplayMotionEvent)next;
-
-                                if (nextGameplayMotion.ScreenShake != null)
-                                {
-                                    currentGameplayMotion.ScreenShake =
-                                        nextGameplayMotion.ScreenShake;
-                                }
-
-                                if (nextGameplayMotion.Rotation != null)
-                                {
-                                    currentGameplayMotion.Rotation =
-                                        nextGameplayMotion.Rotation;
-                                }
-
-                                if (nextGameplayMotion.Zoom != null)
-                                {
-                                    currentGameplayMotion.Zoom =
-                                        nextGameplayMotion.Zoom;
-                                }
-
-                                ++j;
-                                eventsUpdated = true;
-                                break;
-                        }
+                        eventsUpdated = true;
+                        ++j;
                     }
 
                     mergedEvents.Add(current);
@@ -248,9 +194,15 @@ public abstract class UnanimatedEventBase
     public abstract string ToEventString();
     
     public abstract string ToCopyPasteString(long startTime);
-
-    public abstract UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime);
     
     public abstract UnanimatedEventBase? FromCopyPasteChunks(string[] chunks);
-    
+
+    protected abstract UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime);
+
+    // the parameter name is deliberate -- methods that override this cast the parameter and store
+    // it in an "other" variable
+    protected virtual bool MergeWith(UnanimatedEventBase other_)
+    {
+        return false;
+    }
 }

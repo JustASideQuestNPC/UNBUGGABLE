@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia;
@@ -49,6 +50,7 @@ public static class EaseModes
 
 public enum EaseMode
 {
+    [EaseMode("Base Game", "BaseGame")] BASE_GAME,
     [EaseMode("Linear", "Linear")] LINEAR,
     [EaseMode("Sine (In)", "InSine")] SINE_IN,
     [EaseMode("Sine (Out)", "OutSine")] SINE_OUT,
@@ -59,9 +61,9 @@ public enum EaseMode
     [EaseMode("Cubic (In)", "InCubic")] CUBIC_IN,
     [EaseMode("Cubic (Out)", "OutCubic")] CUBIC_OUT,
     [EaseMode("Cubic (In/Out)", "InOutCubic")] CUBIC_IN_OUT,
-    [EaseMode("Quartic (In)", "InQuad")] QUART_IN,
-    [EaseMode("Quartic (Out)", "OutQuad")] QUART_OUT,
-    [EaseMode("Quartic (In/Out)", "InOutQuad")] QUART_IN_OUT,
+    [EaseMode("Quartic (In)", "InQuart")] QUART_IN,
+    [EaseMode("Quartic (Out)", "OutQuart")] QUART_OUT,
+    [EaseMode("Quartic (In/Out)", "InOutQuart")] QUART_IN_OUT,
     [EaseMode("Quintic (In)", "InQuint")] QUINT_IN,
     [EaseMode("Quintic (Out)", "OutQuint")] QUINT_OUT,
     [EaseMode("Quintic (In/Out)", "InOutQuint")] QUINT_IN_OUT,
@@ -84,20 +86,26 @@ public enum EaseMode
     [EaseMode("Flash (In)", "InFlash")] FLASH_IN,
     [EaseMode("Flash (Out)", "OutFlash")] FLASH_OUT,
     [EaseMode("Flash (In/Out)", "InOutFlash")] FLASH_IN_OUT,
+    [EaseMode("Custom Bezier", "CubicBezier")] CUBIC_BEZIER
 }
 
-public class EaseModeSelectorBoxItem(EaseMode Mode)
+public class EaseModeSelectorBoxItem(EaseMode mode)
 {
-    public readonly EaseMode Mode = Mode;
+    public readonly EaseMode Mode = mode;
     public string Name => Mode.Name();
 }
 
 public partial class CameraEaseModeEventDialog : UnanimatedEventBaseDialog
 {
     public EaseMode NewEaseMode { get; private set; }
+    public Vector NewBezierStart => new((double)(StartXInput.Value ?? 0),
+                                        (double)(StartYInput.Value ?? 0));
+    public Vector NewBezierEnd => new((double)(EndXInput.Value ?? 0),
+                                      (double)(EndYInput.Value ?? 0));
+    
     private readonly ObservableCollection<EaseModeSelectorBoxItem> _easeModeSelectors = [];
     
-    public CameraEaseModeEventDialog(EaseMode easeMode)
+    public CameraEaseModeEventDialog(EaseMode easeMode, Vector bezierStart, Vector bezierEnd)
     {
         InitializeComponent();
         NewEaseMode = easeMode;
@@ -109,6 +117,14 @@ public partial class CameraEaseModeEventDialog : UnanimatedEventBaseDialog
 
         EaseModeSelectorBox.ItemsSource = _easeModeSelectors;
         EaseModeSelectorBox.SelectedIndex = (int)easeMode;
+        
+        BezierConfigContainer.IsVisible = NewEaseMode == EaseMode.CUBIC_BEZIER;
+        BezierConfigContainer.IsEnabled = NewEaseMode == EaseMode.CUBIC_BEZIER;
+        
+        StartXInput.Value = (decimal)bezierStart.X;
+        StartYInput.Value = (decimal)bezierStart.Y;
+        EndXInput.Value = (decimal)bezierEnd.X;
+        EndYInput.Value = (decimal)bezierEnd.Y;
     }
     
     private void EaseModeSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -119,27 +135,45 @@ public partial class CameraEaseModeEventDialog : UnanimatedEventBaseDialog
         }
 
         NewEaseMode = ((EaseModeSelectorBoxItem)EaseModeSelectorBox.SelectionBoxItem).Mode;
+        
+        BezierConfigContainer.IsVisible = NewEaseMode == EaseMode.CUBIC_BEZIER;
+        BezierConfigContainer.IsEnabled = NewEaseMode == EaseMode.CUBIC_BEZIER;
+    }
+
+    private void OpenBezierCalculatorButtonClick(object? sender, RoutedEventArgs e)
+    {
+        // link to stefy's bezier calculator
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "https://www.desmos.com/calculator/pqykqzqxp2",
+            UseShellExecute = true,
+        });
     }
 }
 
 public class CameraEaseModeEvent : UnanimatedEventBase
 {
     public override EventType EventType => EventType.CAMERA_EASE_MODE;
-    public EaseMode EaseMode { get; set; } = EaseMode.LINEAR;
+    public EaseMode EaseMode { get; init; } = EaseMode.BASE_GAME;
+    public Vector BezierStart { get; init; } = new(0, 0);
+    public Vector BezierEnd { get; init; } = new(0, 0);
     
     // camera resets have nothing to edit, so this always returns null after initialization to
     // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
-        var editDialog = new CameraEaseModeEventDialog(EaseMode);
+        var editDialog = new CameraEaseModeEventDialog(EaseMode, BezierStart, BezierEnd);
         var result = await editDialog.ShowAsync();
         if (result is { HasValue: true, Value: true } &&
-            (editDialog.NewEaseMode != EaseMode || isNew))
+            (editDialog.NewEaseMode != EaseMode || editDialog.NewBezierStart != BezierStart ||
+             editDialog.NewBezierEnd != BezierEnd || isNew))
         {
             return new CameraEaseModeEvent
             {
                 Time = Time,
-                EaseMode = editDialog.NewEaseMode
+                EaseMode = editDialog.NewEaseMode,
+                BezierStart = editDialog.NewBezierStart,
+                BezierEnd = editDialog.NewBezierEnd
             };
         }
 
@@ -157,12 +191,16 @@ public class CameraEaseModeEvent : UnanimatedEventBase
         [
             "cem",
             $"{Time - startTime}",
-            $"{(int)EaseMode}"
+            $"{(int)EaseMode}",
+            $"{BezierStart.X}",
+            $"{BezierStart.Y}",
+            $"{BezierEnd.X}",
+            $"{BezierEnd.Y}"
         ];
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["Camera", _, _])
         {
@@ -170,6 +208,25 @@ public class CameraEaseModeEvent : UnanimatedEventBase
         }
         
         var eventParams = chunks[2].Split(':');
+        if (eventParams is ["EaseMode", "CubicBezier", _, _, _, _])
+        {
+            if (!double.TryParse(eventParams[2], out var x1) ||
+                !double.TryParse(eventParams[3], out var y1) ||
+                !double.TryParse(eventParams[4], out var x2) ||
+                !double.TryParse(eventParams[5], out var y2))
+            {
+                return null;
+            }
+
+            return new CameraEaseModeEvent
+            {
+                Time = Time,
+                EaseMode = EaseMode.CUBIC_BEZIER,
+                BezierStart = new Vector(x1, y1),
+                BezierEnd = new Vector(x2, y2)
+            };
+        }
+        
         if (eventParams is not ["EaseMode", _])
         {
             return null;
@@ -198,7 +255,7 @@ public class CameraEaseModeEvent : UnanimatedEventBase
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
-        if (chunks.Length != 3)
+        if (chunks.Length != 7)
         {
             return null;
         }
@@ -208,7 +265,9 @@ public class CameraEaseModeEvent : UnanimatedEventBase
             return new CameraEaseModeEvent
             {
                 Time = long.Parse(chunks[1]),
-                EaseMode = (EaseMode)int.Parse(chunks[2])
+                EaseMode = (EaseMode)int.Parse(chunks[2]),
+                BezierStart = new Vector(double.Parse(chunks[3]), double.Parse(chunks[4])),
+                BezierEnd = new Vector(double.Parse(chunks[5]), double.Parse(chunks[6]))
             };
         }
         catch (FormatException)

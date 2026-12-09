@@ -7,7 +7,10 @@
         <entry key="UNBEATABLEChartEditor/Views/CustomSkiaPage.axaml" value="UNBEATABLEChartEditor/UNBEATABLEChartEditor.csproj" />
         <entry key="UNBEATABLEChartEditor/Views/MainWindow.axaml" value="UNBEATABLEChartEditor/UNBEATABLEChartEditor.csproj" />
         <entry key="UNBUGGABLE/App.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BackgroundDimmingEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BgCharacterOpacityEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BgDimmingEffect.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BgDimmingEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BgVideoAspectRatioEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/BgVideoShowHideEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CameraCustomPositionEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
@@ -27,22 +30,34 @@
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ChangeCharacterTrigger.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ChangeStageEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CharacterMainOpacity.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CharacterResetAllEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ChooseEventTypeDialog.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CloudRotationEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CountdownConfig.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CountdownEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/CrashGameEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/EventGroup.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/EventTemplate.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/GameplayMotionEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/GameplayResetAllEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/NoteColorEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/NoteDebrisEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/NoteInRangeColorEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/PrimaryCharacterOpacityEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ScreenShakeEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ShowHideAssistCharacter.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/ShowHideAssistCharacterEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/TimeAndWeatherEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiLockEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiOffsetEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiPulseEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiResetAll.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiResetAllEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiShowHideEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UiSlideEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UnanimatedEventBase.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/UnanimatedEventGroup.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
+        <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/VisualsResetAll.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedEvents/WeatherEvent.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedTriggers/CameraReset.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />
         <entry key="UNBUGGABLE/Chart/Notes/UnanimatedTriggers/ChangeCharacterTrigger.axaml" value="UNBUGGABLE/UNBUGGABLE.csproj" />

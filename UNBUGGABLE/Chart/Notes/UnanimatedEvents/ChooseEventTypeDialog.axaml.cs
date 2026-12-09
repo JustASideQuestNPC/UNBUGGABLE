@@ -4,8 +4,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia.Data;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using AvaloniaDialogs.Views;
 using NAudio.Midi;
+using UNBUGGABLE.ConfigParser;
+using UNBUGGABLE.Views;
 
 namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
@@ -61,36 +64,49 @@ public enum EventType
 {
     [EventType("Reset Camera", "cra", typeof(CameraResetAllEvent))] CAMERA_RESET_ALL,
     [EventType("Move Camera to Preset Position", "cpp",
-               typeof(CameraPresetPositionEvent))]CAMERA_PRESET_POSITION,
+               typeof(CameraPresetPositionEvent))] CAMERA_PRESET_POSITION,
     [EventType("Move Camera Horizontally", "chz",
                typeof(CameraHorizontalEvent))] CAMERA_HORIZONTAL,
     [EventType("3D Camera Movement", "ccp",
                typeof(CameraCustomPositionEvent))] CAMERA_CUSTOM_POSITION,
+    [EventType("3D Camera Rotation", "ccr", typeof(CameraCustomRotateEvent))] CAMERA_CUSTOM_ROTATE,
     [EventType("Zoom Camera In/Out", "czm", typeof(CameraZoomEvent))] CAMERA_ZOOM,
     [EventType("Basic Camera Rotation", "crt", typeof(CameraRotateEvent))] CAMERA_ROTATE,
-    [EventType("3D Camera Rotation", "ccr", typeof(CameraCustomRotateEvent))] CAMERA_CUSTOM_ROTATE,
     [EventType("Change Camera FOV", "cfv", typeof(CameraFovEvent))] CAMERA_FOV,
     [EventType("Change Camera Easing Mode", "cem", typeof(CameraEaseModeEvent))] CAMERA_EASE_MODE,
     [EventType("Change Camera Easing Duration", "ced",
                typeof(CameraEaseDurationEvent))] CAMERA_EASE_TIME,
-    [EventType("Toggle Reduced Motion Settings", "gpm",
-               typeof(GameplayMotionEvent))] GAMEPLAY_MOTION,
-    [EventType("Change Primary/Assist Character", "cch",
-               typeof(ChangeCharacterEvent))] CHARACTER_CHANGE,
-    [EventType("Change Stage", "cst", typeof(ChangeStageEvent))] STAGE_CHANGE,
-    [EventType("Lock UI Position", "uil", typeof(UiLockEvent))] UI_LOCK,
+    [EventType("Reset UI", "ura", typeof(UiResetAllEvent))] UI_RESET_ALL,
+    [EventType("Lock/Unlock UI Position", "uil", typeof(UiLockEvent))] UI_LOCK,
     [EventType("Show/Hide UI Elements", "ush", typeof(UiShowHideEvent))] UI_SHOW_HIDE,
     [EventType("Slide UI Elements In/Out", "usl", typeof(UiSlideEvent))] UI_SLIDE,
+    [EventType("Pulse UI", "pui", typeof(UiPulseEvent))] UI_PULSE,
+    [EventType("Move/Rotate UI", "uio", typeof (UiOffsetEvent))] UI_OFFSET,
+    [EventType("Reset Gameplay", "gra", typeof(GameplayResetAllEvent))] GAMEPLAY_RESET_ALL,
+    [EventType("Set Gameplay Motion", "gpm",
+               typeof(GameplayMotionEvent))] GAMEPLAY_MOTION,
+    [EventType("Configure Enemy Debris", "ndb", typeof(NoteDebrisEvent))] NOTE_DEBRIS,
+    [EventType("Note Color", "ncl", typeof(NoteColorEvent))] NOTE_COLOR,
+    [EventType("Note in Range Color", "nrc", typeof(NoteInRangeColorEvent))] NOTE_IN_RANGE_COLOR,
+    [EventType("Reset Visuals", "vra", typeof(VisualsResetAllEvent))] VISUALS_RESET_ALL,
     [EventType("Time and Weather", "vtw", typeof(WeatherEvent))] WEATHER,
-    [EventType("Show/Hide Bg Video", "bsh", typeof(BgVideoShowHideEvent))] BG_VIDEO_SHOW_HIDE,
-    [EventType("Bg Video Aspect Ratio", "bar",
-               typeof(BgVideoAspectRatioEvent))] BG_VIDEO_ASPECT_RATIO,
+    [EventType("Cloud Rotation", "clr", typeof(CloudRotationEvent))] CLOUD_ROTATION,
+    [EventType("BG Dimming", "bgd", typeof(BgDimmingEvent))] BG_DIMMING,
+    [EventType("Change Stage", "cst", typeof(ChangeStageEvent))] STAGE_CHANGE,
+    [EventType("Reset Character", "hra", typeof(CharacterResetAllEvent))] CHARACTER_RESET_ALL,
+    [EventType("Change Primary/Assist Character", "cch",
+               typeof(ChangeCharacterEvent))] CHARACTER_CHANGE,
     [EventType("Show/Hide Assist Character", "csh",
                typeof(ShowHideAssistCharacterEvent))] CHARACTER_SHOW_HIDE_ASSIST,
     [EventType("Set Primary Character Opacity", "cso",
                typeof(PrimaryCharacterOpacityEvent))] PRIMARY_CHARACTER_OPACITY,
+    [EventType("BG Character Opacity", "bco",
+               typeof(BgCharacterOpacityEvent))] BG_CHARACTER_OPACITY,
+    [EventType("Show/Hide BG Video", "bsh", typeof(BgVideoShowHideEvent))] BG_VIDEO_SHOW_HIDE,
+    [EventType("BG Video Aspect Ratio", "bar",
+               typeof(BgVideoAspectRatioEvent))] BG_VIDEO_ASPECT_RATIO,
     [EventType("Custom Countdown", "ccd", typeof(CountdownEvent))] COUNTDOWN,
-    [EventType("Pulse UI", "pui", typeof(UiPulseEvent))] UI_PULSE,
+    [EventType("What is wrong with you?", "gcf", typeof(CrashGameEvent))] CRASH_GAME
 }
 
 public class EventTypeSelectorBoxItem(EventType eventType)
@@ -109,12 +125,18 @@ public partial class ChooseEventTypeDialog : BaseDialog<EventType?>
 
         foreach (var eventType in Enum.GetValues<EventType>())
         {
-            if ((eventType != EventType.BG_VIDEO_SHOW_HIDE &&
-                 eventType != EventType.BG_VIDEO_ASPECT_RATIO) ||
-                Chart.Metadata.UnanimatedConfig.ShowBackgroundVideo)
+            if (eventType is EventType.BG_VIDEO_SHOW_HIDE or EventType.BG_VIDEO_ASPECT_RATIO &&
+                !Chart.Metadata.UnanimatedConfig.ShowBackgroundVideo)
             {
-                _eventTypeSelectors.Add(new EventTypeSelectorBoxItem(eventType));
+                continue;
             }
+
+            if (eventType is EventType.CRASH_GAME && !Config.Settings.SecretUnanimatedEvents)
+            {
+                continue;
+            }
+            
+            _eventTypeSelectors.Add(new EventTypeSelectorBoxItem(eventType));
         }
         
         EventTypeSelectorBox.ItemsSource = _eventTypeSelectors;

@@ -96,6 +96,8 @@ public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
             value.Name() : "none";
         JudgementsToggleText.Text = showHideStates.TryGetValue("Judgements", out value) ?
             value.Name() : "none";
+        HitEffectsToggleText.Text = showHideStates.TryGetValue("HitEffects", out value) ?
+            value.Name() : "none";
     }
     
     private void EndTimeBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -145,6 +147,7 @@ public partial class UiShowHideEventDialog : UnanimatedEventBaseDialog
             "UpNextToggle" => "UpNextIndicators",
             "NotesToggle" => "Notes",
             "JudgementsToggle" => "Judgements",
+            "HitEffectsToggle" => "HitEffects",
             _ => throw new Exception("Invalid toggle button")
         };
 
@@ -173,7 +176,8 @@ public class UiShowHideEvent : UnanimatedEventBase
         "Score",
         "SpeedLines",
         "UpNextIndicators",
-        "Judgements"
+        "Judgements",
+        "HitEffects"
     ];
     
     public override EventType EventType => EventType.UI_SHOW_HIDE;
@@ -195,6 +199,7 @@ public class UiShowHideEvent : UnanimatedEventBase
         ["SpeedLines"] = ShowHideState.NONE,
         ["UpNextIndicators"] = ShowHideState.NONE,
         ["Judgements"] = ShowHideState.NONE,
+        ["HitEffects"] = ShowHideState.NONE
     };
     
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
@@ -252,7 +257,7 @@ public class UiShowHideEvent : UnanimatedEventBase
             lines.Add(lineStart + "Hide:" + string.Join('|', hideElements));
         }
 
-        return string.Join("\r\n", lines);
+        return lines.Count == 0 ? "" : string.Join("\r\n", lines);
     }
 
     public override string ToCopyPasteString(long startTime)
@@ -278,9 +283,9 @@ public class UiShowHideEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
-        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "UI")
         {
             return null;
         }
@@ -331,7 +336,7 @@ public class UiShowHideEvent : UnanimatedEventBase
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
-        if (chunks.Length != 16 && chunks.Length != 17)
+        if (chunks.Length != 18 && chunks.Length != 19)
         {
             return null;
         }
@@ -342,9 +347,9 @@ public class UiShowHideEvent : UnanimatedEventBase
             {
                 Time = long.Parse(chunks[1]),
             };
-            if (chunks.Length == 17)
+            if (chunks.Length == 19)
             {
-                e.EndTime = long.Parse(chunks[16]);
+                e.EndTime = long.Parse(chunks[18]);
             }
             for (var i = 0; i < UiElementNames.Count; i++)
             {
@@ -356,5 +361,18 @@ public class UiShowHideEvent : UnanimatedEventBase
         {
             return null;
         }
+    }
+
+    protected override bool MergeWith(UnanimatedEventBase other_)
+    {
+        var other = (UiShowHideEvent)other_;
+        foreach (var (key, value) in other.ShowHideStates)
+        {
+            if (ShowHideStates[key] == ShowHideState.NONE)
+            {
+                ShowHideStates[key] = value;
+            }
+        }
+        return true;
     }
 }

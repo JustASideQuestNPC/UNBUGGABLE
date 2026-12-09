@@ -84,8 +84,8 @@ public class UiPulseEvent : UnanimatedEventBase
         
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["UI", _, _])
         {
@@ -93,21 +93,35 @@ public class UiPulseEvent : UnanimatedEventBase
         }
         
         var eventParams = chunks[2].Split(':');
-        if (eventParams is not ["ForceLockedUI", _])
+        if (eventParams is not ["Pulse", _])
         {
             return null;
         }
-        
-        if (bool.TryParse(eventParams[1], out var setting))
+
+        var e = new UiPulseEvent
         {
-            return new UiLockEvent
-            {
-                Time = startTime,
-                LockUi = setting
-            };
+            Time = startTime
+        };
+
+        if (eventParams[1] == "Both")
+        {
+            e.Even = true;
+            e.Odd = true;
+        }
+        else if (eventParams[1] == "Even")
+        {
+            e.Even = true;
+        }
+        else if (eventParams[1] == "Odd")
+        {
+            e.Odd = true;
+        }
+        else
+        {
+            return null;
         }
 
-        return null;
+        return e;
     }
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)

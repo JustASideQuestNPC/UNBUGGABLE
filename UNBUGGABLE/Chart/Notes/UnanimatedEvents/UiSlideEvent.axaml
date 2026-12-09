@@ -53,7 +53,7 @@
                 <TextBlock Name="SpeedLinesToggleText">none</TextBlock>
             </Button>
             <TextBlock Grid.Row="5" Grid.Column="0">end time</TextBlock>
-            <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Name="EndTimeBox"
+            <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4" Name="EndTimeBox"
                      LostFocus="EndTimeBoxLostFocus" />
             <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">

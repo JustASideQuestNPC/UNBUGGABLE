@@ -70,7 +70,7 @@ public class BgVideoShowHideEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["BackgroundVideo", _, _] ||
             (chunks[2] != "Show" && chunks[2] != "Hide"))

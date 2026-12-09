@@ -176,6 +176,7 @@
         <Setter Property="BorderThickness" Value="{DynamicResource Dialogs.InputBoxes.OutlineThickness}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="MaxDropDownHeight" Value="400" />
     </Style>
     
     <Style Selector="Border.Container ComboBox:dropdownopen /template/ Popup#PART_Popup > Border">

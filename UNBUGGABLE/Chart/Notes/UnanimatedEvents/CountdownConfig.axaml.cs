@@ -161,9 +161,9 @@ public class CountdownConfigEvent : UnanimatedEventBase
     public CountdownMode CountdownMode { get; set; } = CountdownMode.STANDARD;
     
     // configs for custom countdown
-    public long EndTime { get; private set; } = 0;
-    public long LeadInTime { get; private set; } = 750;
-    public double Bpm { get; private set; } = 0;
+    public long EndTime { get; set; } = 0;
+    public long LeadInTime { get; set; } = 750;
+    public double Bpm { get; set; } = 0;
     public List<int> BeatNumbers = [1, 0, 2, 0, 1, 2, 3, 4];
 
     // event type doesn't matter because countdown config is only used as part of chart metadata
@@ -202,7 +202,7 @@ public class CountdownConfigEvent : UnanimatedEventBase
         return "";
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         return null;
     }

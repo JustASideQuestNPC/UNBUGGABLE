@@ -1,0 +1,59 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:cp="clr-namespace:AvaloniaColorPicker;assembly=AvaloniaColorPicker"
+             xmlns:events="clr-namespace:UNBUGGABLE.Notes.UnanimatedEvents"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="UNBUGGABLE.Notes.UnanimatedEvents.NoteInRangeColorEventDialog">
+    <UserControl.Styles>
+        <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
+    </UserControl.Styles>
+    
+    <Border Classes="Container">
+        <StackPanel Spacing="5">
+             <TextBlock>unanimated: note colors</TextBlock>
+            
+            <DockPanel VerticalSpacing="10" Width="380">
+                <cp:ColorCanvasControls DockPanel.Dock="Top" Name="ColorCanvas" />
+                <DockPanel DockPanel.Dock="Bottom" Height="40" HorizontalSpacing="20">
+                    <cp:CurrentColorPreview DockPanel.Dock="Left" Name="ColorPreview" />
+                    <cp:HexControl DockPanel.Dock="Right" Name="ColorCodeBox" />
+                </DockPanel>
+            </DockPanel>
+            
+            <DockPanel Height="50" Width="380">
+                <TextBlock DockPanel.Dock="Left" Margin="0 0 10 0">
+                    preset color
+                </TextBlock>
+                <ComboBox DockPanel.Dock="Right" Name="PresetSelectorBox"
+                          SelectionChanged="PresetSelectionChanged" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="events:NoteColorPresetSelectorBoxItem">
+                            <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </DockPanel>
+            
+            <DockPanel Height="50" Width="380">
+                <TextBlock DockPanel.Dock="Left" Margin="0 0 10 0">
+                    end time
+                </TextBlock>
+                <TextBox DockPanel.Dock="Right" Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />
+            </DockPanel>
+            
+            <StackPanel Orientation="Horizontal" 
+                        Height="50">
+                <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
+                    <materialIcons:MaterialIcon Kind="Check" />
+                </Button>
+    
+                <Button Classes="SquareIconButton" Click="CancelButtonClick">
+                    <materialIcons:MaterialIcon Kind="Cancel" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

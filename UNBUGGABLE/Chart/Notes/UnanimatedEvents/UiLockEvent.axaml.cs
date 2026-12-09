@@ -67,8 +67,8 @@ public class UiLockEvent : UnanimatedEventBase
         ];
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["UI", _, _])
         {

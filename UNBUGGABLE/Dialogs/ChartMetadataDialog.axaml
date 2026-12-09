@@ -58,14 +58,17 @@
                           IsCheckedChanged="UnanimatedToggleClicked"
                           IsEnabled="True" IsVisible="True"/>
             
-            <Grid Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" RowDefinitions="50, 50, 50"
+            <Grid Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" RowDefinitions="50, 50, 50, 50"
                   ColumnDefinitions="Auto, 400" RowSpacing="5" ColumnSpacing="10"
                   Name="UnanimatedConfigContainer">
                 <TextBlock Grid.Row="0" Grid.Column="0">background video</TextBlock>
                 <ToggleButton Grid.Row="0" Grid.Column="1"
                               Name="UnanimatedShowBackgroundVideoToggle" />
-                <TextBlock Grid.Row="1" Grid.Column="0">default stage</TextBlock>
-                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="20">
+                <TextBlock Grid.Row="1" Grid.Column="0">disable mouse movement</TextBlock>
+                <ToggleButton Grid.Row="1" Grid.Column="1"
+                              Name="UnanimatedDisableMouseMovementToggle" />
+                <TextBlock Grid.Row="2" Grid.Column="0">default stage</TextBlock>
+                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="20">
                     <ComboBox Width="350" Name="UnanimatedDefaultStageBox"
                               SelectionChanged="DefaultStageChanged">
                         <ComboBox.ItemTemplate>
@@ -81,7 +84,7 @@
                         </ToolTip.Tip>
                     </materialIcons:MaterialIcon>
                 </StackPanel>
-                <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
                         Click="CountdownConfigButtonClick">
                     <TextBlock>configure countdown</TextBlock>
                 </Button>

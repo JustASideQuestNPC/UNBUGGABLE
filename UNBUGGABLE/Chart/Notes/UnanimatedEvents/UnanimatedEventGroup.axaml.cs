@@ -270,7 +270,23 @@ public class UnanimatedEventGroup : CameraChange
         group.UpdateEndTime();
         return group;
     }
-    
+
+    public override NoteBase Clone(long? newTime = null)
+    {
+        var clone = (UnanimatedEventGroup)MemberwiseClone();
+        if (newTime != null)
+        {
+            clone.EndTime = newTime.Value + (EndTime - Time);
+            clone.Time = newTime.Value;
+            foreach (var e in clone.Events)
+            {
+                e.EndTime = newTime.Value + (e.EndTime - e.Time);
+                e.Time = newTime.Value;
+            }
+        }
+        return clone;
+    }
+
     public void UpdateEndTime()
     {
         EndTime = Events.Count > 0 ? Events.Max(e => e.EndTime) : Time;

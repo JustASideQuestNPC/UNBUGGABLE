@@ -540,7 +540,7 @@ public abstract partial class NoteBase
             .ContainsPoint(ChartBuilder.ChartBuilder.MousePosition);
     }
     
-    public NoteBase Clone(long? newTime = null)
+    public virtual NoteBase Clone(long? newTime = null)
     {
         var clone = (NoteBase)MemberwiseClone();
         // deep copy the flags

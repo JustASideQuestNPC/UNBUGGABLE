@@ -50,13 +50,12 @@ public class CameraResetAllEvent : UnanimatedEventBase
 {
     public override EventType EventType => EventType.CAMERA_RESET_ALL;
     
-    // camera resets have nothing to edit, so this always returns null after initialization to
-    // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
         var editDialog = new CameraResetAllEventDialog(Time, EndTime);
         var result = await editDialog.ShowAsync();
-        if (result is { HasValue: true, Value: true } && editDialog.NewEndTime != EndTime || isNew)
+        if (result is { HasValue: true, Value: true } &&
+            (editDialog.NewEndTime != EndTime || isNew))
         {
             return new CameraResetAllEvent
             {
@@ -90,7 +89,7 @@ public class CameraResetAllEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
         {

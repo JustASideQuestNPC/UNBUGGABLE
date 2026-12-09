@@ -51,7 +51,7 @@ public partial class PrimaryCharacterOpacityEventDialog : UnanimatedEventBaseDia
 
 public class PrimaryCharacterOpacityEvent : UnanimatedEventBase
 {
-    public override EventType EventType => EventType.CAMERA_FOV;
+    public override EventType EventType => EventType.PRIMARY_CHARACTER_OPACITY;
     
     public double Opacity { get; set; } = 1;
     
@@ -100,9 +100,9 @@ public class PrimaryCharacterOpacityEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
-        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Character")
         {
             return null;
         }
@@ -130,7 +130,7 @@ public class PrimaryCharacterOpacityEvent : UnanimatedEventBase
 
         return new PrimaryCharacterOpacityEvent
         {
-            Time = endTime,
+            Time = startTime,
             EndTime = endTime,
             Opacity = opacity
         };

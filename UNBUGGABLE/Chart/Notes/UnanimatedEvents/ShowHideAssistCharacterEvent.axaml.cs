@@ -23,7 +23,7 @@ public partial class ShowHideAssistCharacterEventDialog : UnanimatedEventBaseDia
         ButtonText.Text = showAssist ? "show" : "hide";
     }
     
-    private void ShowVideoToggleClick(object? sender, RoutedEventArgs e)
+    private void ShowAssistToggleClick(object? sender, RoutedEventArgs e)
     {
         NewShowAssist = !NewShowAssist;
         ButtonText.Text = NewShowAssist ? "show" : "hide";
@@ -69,7 +69,7 @@ public class ShowHideAssistCharacterEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["Character", _, _])
         {

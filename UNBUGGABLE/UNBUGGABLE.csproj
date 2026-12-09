@@ -25,6 +25,7 @@
             <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
+        <PackageReference Include="AvaloniaColorPicker" Version="1.4.0" />
         <PackageReference Include="AvaloniaDialogs" Version="3.7.0" />
         <PackageReference Include="CommandLineParser" Version="2.9.1" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1"/>
@@ -160,6 +161,54 @@
       </Compile>
       <Compile Update="Chart\Notes\UnanimatedEvents\UiPulseEvent.axaml.cs">
         <DependentUpon>UiPulseEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\BgCharacterOpacityEvent.axaml.cs">
+        <DependentUpon>BgCharacterOpacityEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CloudRotationEvent.axaml.cs">
+        <DependentUpon>CloudRotationEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\BgDimmingEvent.axaml.cs">
+        <DependentUpon>BgDimmingEffect.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\NoteDebrisEvent.axaml.cs">
+        <DependentUpon>NoteDebrisEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\UiResetAllEvent.axaml.cs">
+        <DependentUpon>UiResetAllEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\GameplayResetAllEvent.axaml.cs">
+        <DependentUpon>GameplayResetAllEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\VisualsResetAll.axaml.cs">
+        <DependentUpon>VisualsResetAll.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CharacterResetAllEvent.axaml.cs">
+        <DependentUpon>CharacterResetAllEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CrashGameEvent.axaml.cs">
+        <DependentUpon>CrashGameEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\NoteColorEvent.axaml.cs">
+        <DependentUpon>NoteColorEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\NoteInRangeColorEvent.axaml.cs">
+        <DependentUpon>NoteInRangeColorEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\UiOffsetEvent.axaml.cs">
+        <DependentUpon>UiOffsetEvent.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>

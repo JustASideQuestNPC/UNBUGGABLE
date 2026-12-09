@@ -15,8 +15,9 @@
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: show/hide assist character
             </TextBlock>
-            <TextBlock Grid.Row="1" Grid.Column="0">video</TextBlock>
-            <Button Grid.Row="1" Grid.Column="1" Name="ShowVideoToggle">
+            <TextBlock Grid.Row="1" Grid.Column="0">assist</TextBlock>
+            <Button Grid.Row="1" Grid.Column="1" Name="ShowAssistToggle"
+                    Click="ShowAssistToggleClick">
                 <TextBlock Name="ButtonText" />
             </Button>
             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">

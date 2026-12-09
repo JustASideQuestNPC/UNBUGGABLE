@@ -132,7 +132,7 @@ public partial class CountdownEventDialog : UnanimatedEventBaseDialog
 
 public class CountdownEvent : UnanimatedEventBase
 {
-    public override EventType EventType => EventType.CAMERA_ZOOM;
+    public override EventType EventType => EventType.COUNTDOWN;
     
     public CountdownType Type { get; set; } = CountdownType.COUNT;
     public int CountNumber { get; set; } = -1;
@@ -186,7 +186,7 @@ public class CountdownEvent : UnanimatedEventBase
         return "todo figure out how tf to serialize custom text";
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Countdown")
         {

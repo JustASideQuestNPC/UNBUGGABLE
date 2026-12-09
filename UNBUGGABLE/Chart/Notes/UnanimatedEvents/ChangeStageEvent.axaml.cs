@@ -99,7 +99,7 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
 {
     public Stage NewStage { get; private set; }
     
-    private ObservableCollection<StageSelectorBoxItem> _stageSelectors = [];
+    private readonly ObservableCollection<StageSelectorBoxItem> _stageSelectors = [];
     
     public ChangeStageEventDialog(Stage currentStage)
     {
@@ -129,7 +129,7 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
 
     private void StageSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (e == null || e.AddedItems.Count == 0)
+        if (e.AddedItems.Count == 0)
         {
             return;
         }
@@ -184,7 +184,7 @@ public class ChangeStageEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if (chunks is not ["StageScene", _, _])
         {

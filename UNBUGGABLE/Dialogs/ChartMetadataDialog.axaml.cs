@@ -60,6 +60,8 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
 
         UnanimatedShowBackgroundVideoToggle.IsChecked =
             currentMetadata.UnanimatedConfig.ShowBackgroundVideo;
+        UnanimatedDisableMouseMovementToggle.IsChecked =
+            currentMetadata.UnanimatedConfig.DisableMouseMovement;
         
         CountdownConfig = currentMetadata.UnanimatedConfig.CountdownConfig;
         

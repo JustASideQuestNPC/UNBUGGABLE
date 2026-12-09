@@ -6,6 +6,7 @@
   "defaultCharterName": "",
   "defaultDifficulty": "beginner",
   "enableUnanimated": false,
+  "secretUnanimatedEvents": false,
   "enhancedPreview": true,
   "markerPreviews": {
     "color1": true,

@@ -11,7 +11,7 @@
     </UserControl.Styles>
     
     <Border Classes="Container">
-        <Grid RowDefinitions="50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
+        <Grid RowDefinitions="50, 50, Auto, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
               ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
                 unanimated: camera ease mode
@@ -25,7 +25,23 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+            <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                  RowDefinitions="50, 50, 50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
+                  ColumnSpacing="10" Name="BezierConfigContainer">
+                <Button Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                        Click="OpenBezierCalculatorButtonClick">
+                    <TextBlock>calculator</TextBlock>
+                </Button>
+                <TextBlock Grid.Row="1" Grid.Column="0">x1</TextBlock>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Increment="0.1" Name="StartXInput" />
+                <TextBlock Grid.Row="2" Grid.Column="0">y1</TextBlock>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Increment="0.1" Name="StartYInput" />
+                <TextBlock Grid.Row="3" Grid.Column="0">x2</TextBlock>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Increment="0.1" Name="EndXInput" />
+                <TextBlock Grid.Row="4" Grid.Column="0">y2</TextBlock>
+                <NumericUpDown Grid.Row="4" Grid.Column="1" Increment="0.1" Name="EndYInput" />
+            </Grid>
+            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
                         Height="50">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />

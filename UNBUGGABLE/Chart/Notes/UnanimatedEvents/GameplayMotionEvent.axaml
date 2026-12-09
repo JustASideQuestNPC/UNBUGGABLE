@@ -13,14 +13,29 @@
         <Grid RowDefinitions="50, 50, 50, 50, 50" ColumnDefinitions="Auto, 400" RowSpacing="5"
               ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
-                unanimated: toggle gameplay motion
+                unanimated: gameplay motion effects
             </TextBlock>
             <TextBlock Grid.Row="1" Grid.Column="0">screen shake</TextBlock>
-            <ToggleButton Grid.Row="1" Grid.Column="1" Name="ScreenShakeToggle" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="-1" ShowButtonSpinner="False"
+                           Name="ScreenShakeInput">
+                <ToolTip.Tip>
+                    <TextBlock>1.0 is default, set to 0 to disable and -1 for no change</TextBlock>
+                </ToolTip.Tip>
+            </NumericUpDown>
             <TextBlock Grid.Row="2" Grid.Column="0">rotation</TextBlock>
-            <ToggleButton Grid.Row="2" Grid.Column="1" Name="RotationToggle" />
+            <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="-1" ShowButtonSpinner="False"
+                           Name="RotationInput">
+                <ToolTip.Tip>
+                    <TextBlock>1.0 is default, set to 0 to disable and -1 for no change</TextBlock>
+                </ToolTip.Tip>
+            </NumericUpDown>
             <TextBlock Grid.Row="3" Grid.Column="0">zoom</TextBlock>
-            <ToggleButton Grid.Row="3" Grid.Column="1" Name="ZoomToggle" />
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="-1" ShowButtonSpinner="False"
+                           Name="ZoomInput">
+                <ToolTip.Tip>
+                    <TextBlock>1.0 is default, set to 0 to disable and -1 for no change</TextBlock>
+                </ToolTip.Tip>
+            </NumericUpDown>
             <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />

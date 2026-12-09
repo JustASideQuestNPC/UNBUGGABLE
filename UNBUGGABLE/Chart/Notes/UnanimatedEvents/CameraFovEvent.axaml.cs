@@ -58,7 +58,7 @@ public class CameraFovEvent : UnanimatedEventBase
 {
     public override EventType EventType => EventType.CAMERA_FOV;
     
-    public double Fov { get; set; } = 90;
+    public double Fov { get; set; } = 60;
     public bool Offset { get; set; } = false;
     public bool Reverse { get; set; } = false;
     
@@ -116,7 +116,7 @@ public class CameraFovEvent : UnanimatedEventBase
         return string.Join(',', chunks);
     }
 
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
         {
@@ -136,7 +136,7 @@ public class CameraFovEvent : UnanimatedEventBase
         var eventParams = chunks[^1].Split(':');
         if (eventParams.Length < 2 || eventParams.Length > 3 ||
             !double.TryParse(eventParams[1], out var amount) ||
-            (eventParams[0] != "FovTarget" && eventParams[0] != "FovOffset"))
+            (eventParams[0] != "FOVTarget" && eventParams[0] != "FOVOffset"))
         {
             return null;
         }
@@ -146,7 +146,7 @@ public class CameraFovEvent : UnanimatedEventBase
             Time = startTime,
             EndTime = endTime,
             Fov = amount,
-            Offset = eventParams[0] == "FovOffset",
+            Offset = eventParams[0] == "FOVOffset",
             Reverse = eventParams.Contains("Reverse")
         };
     }

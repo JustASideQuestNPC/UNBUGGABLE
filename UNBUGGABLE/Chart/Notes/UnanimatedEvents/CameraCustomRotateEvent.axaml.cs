@@ -161,8 +161,8 @@ public class CameraCustomRotateEvent : UnanimatedEventBase
         }
         return string.Join(',', chunks);
     }
-    
-    public override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
+
+    protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
         if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Camera")
         {
@@ -221,7 +221,7 @@ public class CameraCustomRotateEvent : UnanimatedEventBase
                 StartAngleVector = new Vector3D(startX ?? x, startY ?? y, startZ ?? z),
                 Instant = eventParams.Contains("Instant"),
                 Reverse = eventParams.Contains("Reverse"),
-                Offset = eventParams[0] == "CustomCameraOffset"
+                Offset = eventParams[0] == "CustomRotOffset"
             };
         }
 
