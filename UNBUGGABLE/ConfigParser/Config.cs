@@ -399,10 +399,10 @@ public static class Config
                 }
 
                 if (Settings.UpdateChecking != "releases" &&
-                    Settings.UpdateChecking != "unanimatedNightly")
+                    Settings.UpdateChecking != "nightly")
                 {
                     Logger.Warn("Invalid update checking mode: must be \"releases\" or " +
-                                "\"unanimatedNightly\".");
+                                "\"nightly\".");
                 }
 
                 Settings = settings;

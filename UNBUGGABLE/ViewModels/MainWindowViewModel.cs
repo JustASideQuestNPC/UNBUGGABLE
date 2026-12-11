@@ -640,13 +640,33 @@ public partial class MainWindowViewModel : ViewModelBase
             // the reload config command gets executed as soon as the app starts because it's the
             // easiest way to get an error message popup without crashing everything, so we skip the
             // event indicator on the first go-around
-            if (!_firstConfigReload)
+            // as of v0.14, this is also used to check for a new update
+            if (_firstConfigReload)
+            {
+                _firstConfigReload = false;
+                
+                if (Config.Settings.UpdateChecking != "none")
+                {
+                    var updateChecker = new UpdateChecker();
+                    
+                    // do this using an event to not block the rest of the thread
+                    updateChecker.GotNewRelease += async (_, releaseInfo) =>
+                    {
+                        Logger.Debug($"found new release: {releaseInfo.GetFormattedString()}");
+                        await (new NewVersionAlertDialog(releaseInfo)).ShowAsync();
+                    };
+                    
+                    Logger.Debug("checking for updates...");
+                    // intentionally don't await this
+                    updateChecker.CheckForUpdateAsync(App.Version, UserData.MaxIgnoredNewReleaseTag,
+                                                      Config.Settings.UpdateChecking == "nightly");
+                }
+            }
+            else
             {
                 ShowEventIndicator("Reloaded config");
             }
         }
-        
-        _firstConfigReload = false;
     }
 
     [RelayCommand]

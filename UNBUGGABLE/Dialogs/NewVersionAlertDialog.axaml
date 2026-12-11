@@ -1,0 +1,29 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="UNBUGGABLE.Dialogs.NewVersionAlertDialog">
+    <UserControl.Styles>
+        <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
+    </UserControl.Styles>
+    
+    <Border Classes="Container">
+        <StackPanel Orientation="Vertical" Spacing="10">
+            <TextBlock Name="Message" />
+            <StackPanel Orientation="Horizontal" Spacing="5">
+                <Button Click="OpenReleaseButtonClick">
+                    <TextBlock>open download page</TextBlock>
+                </Button>
+        
+                <Button Click="IgnoreOnceButtonClick">
+                    <TextBlock>ignore for now</TextBlock>
+                </Button>
+                
+                <Button Click="IgnorePermanentlyButtonClick">
+                    <TextBlock>ignore permanently</TextBlock>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

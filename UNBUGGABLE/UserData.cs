@@ -18,6 +18,11 @@ public static class UserData
     /// </summary>
     public static string LastOpenedChartFile = "";
     
+    /// <summary>
+    /// The max version to ignore, used during update checking.
+    /// </summary>
+    public static string MaxIgnoredNewReleaseTag = "";
+    
     private const string DataFilePath = "configs/userData.json";
 
     public static void LoadData()
@@ -45,6 +50,13 @@ public static class UserData
                                           .GetValueKind() is JsonValueKind.Number)
                     {
                         Chart.SfxVolume = (int)Math.Floor(json["sfxVolume"]!.GetValue<float>());
+                    }
+
+                    if (json["maxIgnoredNewReleaseTag"]?.AsValue()
+                                                       .GetValueKind() is JsonValueKind.String)
+                    {
+                        MaxIgnoredNewReleaseTag =
+                            json["maxIgnoredNewReleaseTag"]!.GetValue<string>();
                     }
                 }
             }

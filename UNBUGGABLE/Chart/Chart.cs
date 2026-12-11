@@ -1289,8 +1289,8 @@ public static partial class Chart
         await writer.WriteAsync("\xfeff");
         
         Logger.Info("saving chart to \"{0}\"", path);
-        await writer.WriteLineAsync("// Output from NPC's UNBUGGABLE editor");
-        await writer.WriteLineAsync("// based on TaroNuke's unity editor");
+        await writer.WriteLineAsync($"// Output from NPC's UNBUGGABLE editor v{App.Version}");
+        await writer.WriteLineAsync("// based on output from TaroNuke's unity editor");
         
         Logger.Debug("writing general chart data");
         await writer.WriteLineAsync("");

@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using System.Linq;
+using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -42,6 +43,9 @@ public class App : Application
     }
     
     public static bool DialogIsOpen => NumDialogsOpen > 0;
+    
+    public static Version Version => Assembly.GetEntryAssembly()?.GetName().Version ??
+                                     new Version(0, 0, 0, 0);
     
     public override void Initialize()
     {

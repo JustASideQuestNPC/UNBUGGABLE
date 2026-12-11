@@ -219,5 +219,9 @@
         <DependentUpon>CountdownFontEvent.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Dialogs\NewVersionAlertDialog.axaml.cs">
+        <DependentUpon>NewVersionAlertDialog.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 </Project>
