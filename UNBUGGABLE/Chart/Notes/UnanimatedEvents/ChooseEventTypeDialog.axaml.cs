@@ -106,6 +106,8 @@ public enum EventType
     [EventType("BG Video Aspect Ratio", "bar",
                typeof(BgVideoAspectRatioEvent))] BG_VIDEO_ASPECT_RATIO,
     [EventType("Custom Countdown", "ccd", typeof(CountdownEvent))] COUNTDOWN,
+    [EventType("Rotate Countdown", "cdr", typeof(CountdownRotateEvent))] COUNTDOWN_ROTATE,
+    [EventType("Countdown Font", "cdf", typeof(CountdownFontEvent))] COUNTDOWN_FONT,
     [EventType("What is wrong with you?", "gcf", typeof(CrashGameEvent))] CRASH_GAME
 }
 

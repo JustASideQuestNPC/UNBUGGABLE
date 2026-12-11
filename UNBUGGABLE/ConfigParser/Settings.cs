@@ -293,6 +293,9 @@ public class Settings
     [JsonRequired][JsonPropertyName("showNoteTimestamps")]
     public bool ShowNoteTimestamps { get; set; } = false;
     
+    [JsonRequired][JsonPropertyName("updateChecking")]
+    public string UpdateChecking { get; set; } = "releases";
+    
     public override string ToString()
     {
         return $"""
@@ -311,6 +314,7 @@ public class Settings
                   show sub freestyles while placing: {ShowSubFreestylesInNoteViewer}
                   negative mash conversion: {NegativeMashConversion}
                   enable unanimated: {EnableUnanimated}
+                  secret unanimated events: {SecretUnanimatedEvents}
                   live placement: {EnableLivePlacement}
                   double preview alpha: {DoublePreviewAlpha}
                   autosave interval: {AutosaveInterval} seconds
@@ -334,6 +338,7 @@ public class Settings
                   slider increment: {SliderIncrement}
                   default charter name: {DefaultCharterName}
                   show note timestamps: {ShowNoteTimestamps}
+                  update checking: {UpdateChecking}
                   debug mode: {DebugToggles.Enabled}{DebugToggles.GetFormattedString()}
                 """;
     }

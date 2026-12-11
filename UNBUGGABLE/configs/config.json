@@ -5,6 +5,7 @@
   "useAudioFileMetadata": true,
   "defaultCharterName": "",
   "defaultDifficulty": "beginner",
+  "updateChecking": "releases",
   "enableUnanimated": false,
   "secretUnanimatedEvents": false,
   "enhancedPreview": true,

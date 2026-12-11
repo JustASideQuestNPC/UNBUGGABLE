@@ -58,7 +58,7 @@ public partial class NoteInRangeColorEventDialog : UnanimatedEventBaseDialog
             if (NewPreset != ColorPreset.RESET)
             {
                 ColorPreview.CurrentColor =
-                    ColorToHexConverter.ParseHexString(NewPreset.InternalName(),
+                    ColorToHexConverter.ParseHexString(NewPreset.ColorCode(),
                                                        AlphaComponentPosition.Trailing) ??
                     Colors.Transparent;
             }
@@ -115,7 +115,7 @@ public partial class NoteInRangeColorEventDialog : UnanimatedEventBaseDialog
             if (NewPreset != ColorPreset.RESET)
             {
                 ColorPreview.CurrentColor =
-                    ColorToHexConverter.ParseHexString(NewPreset.InternalName(),
+                    ColorToHexConverter.ParseHexString(NewPreset.ColorCode(),
                                                        AlphaComponentPosition.Trailing) ??
                     Colors.Transparent;
             }
@@ -182,6 +182,11 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
             ColorToHexConverter.ToHexString(CustomColor, AlphaComponentPosition.Trailing, true,
                                             true)
         ];
+        
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
 
         return string.Join(',', chunks);
     }
@@ -222,7 +227,7 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
         e.CustomColor = color.Value;
         foreach (var preset in Enum.GetValues<ColorPreset>())
         {
-            if (preset.InternalName() == colorString)
+            if (preset.ColorCode() == colorString)
             {
                 e.Preset = preset;
                 break;
@@ -234,14 +239,14 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
-        if (chunks.Length != 4)
+        if (chunks.Length != 4 && chunks.Length != 5)
         {
             return null;
         }
 
         try
         {
-            return new NoteInRangeColorEvent
+            var e = new NoteInRangeColorEvent
             {
                 Time = long.Parse(chunks[1]),
                 Preset = (ColorPreset)int.Parse(chunks[2]),
@@ -249,6 +254,13 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
                                                                  AlphaComponentPosition.Trailing) ??
                               Colors.White
             };
+            
+            if (chunks.Length == 5)
+            {
+                e.EndTime = long.Parse(chunks[4]);
+            }
+            
+            return e;
         }
         catch (FormatException)
         {

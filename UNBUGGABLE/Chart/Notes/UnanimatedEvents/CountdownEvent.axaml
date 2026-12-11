@@ -29,12 +29,12 @@
             </ComboBox>
             <StackPanel Name="CountNumberContainer" Orientation="Horizontal" Height="50"
                         Spacing="10">
-                <TextBlock>end time</TextBlock>
+                <TextBlock>number</TextBlock>
                 <NumericUpDown Name="CountNumberBox" ParsingNumberStyle="Integer" />
             </StackPanel>
             <StackPanel Name="CustomTextContainer" Orientation="Horizontal" Height="50"
                         Spacing="10">
-                <TextBlock>end time</TextBlock>
+                <TextBlock>custom text</TextBlock>
                 <TextBox Name="CustomTextBox" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Height="50" Spacing="10">

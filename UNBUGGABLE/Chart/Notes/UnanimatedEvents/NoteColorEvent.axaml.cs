@@ -17,11 +17,11 @@ namespace UNBUGGABLE.Notes.UnanimatedEvents;
 internal class ColorPresetAttribute : Attribute
 {
     public string DisplayName { get; }
-    public string InternalName { get; }
+    public string ColorCode { get; }
     
-    internal ColorPresetAttribute(string displayName, string internalName)
+    internal ColorPresetAttribute(string displayName, string colorCode)
     {
-        InternalName = internalName;
+        ColorCode = colorCode;
         DisplayName = displayName;
     }
 }
@@ -33,9 +33,9 @@ public static class ColorPresets
         return GetAttr(c)?.DisplayName ?? Enum.GetName(c) ?? "";
     }
 
-    public static string InternalName(this ColorPreset c)
+    public static string ColorCode(this ColorPreset c)
     {
-        return GetAttr(c)?.InternalName ?? Enum.GetName(c) ?? "";
+        return GetAttr(c)?.ColorCode ?? Enum.GetName(c) ?? "";
     }
     
     private static ColorPresetAttribute? GetAttr(ColorPreset c)
@@ -140,7 +140,7 @@ public partial class NoteColorEventDialog : UnanimatedEventBaseDialog
             if (NewPreset != ColorPreset.RESET)
             {
                 ColorPreview.CurrentColor =
-                    ColorToHexConverter.ParseHexString(NewPreset.InternalName(),
+                    ColorToHexConverter.ParseHexString(NewPreset.ColorCode(),
                                                        AlphaComponentPosition.Trailing) ??
                     Colors.Transparent;
             }
@@ -215,7 +215,7 @@ public partial class NoteColorEventDialog : UnanimatedEventBaseDialog
             if (NewPreset != ColorPreset.RESET)
             {
                 ColorPreview.CurrentColor =
-                    ColorToHexConverter.ParseHexString(NewPreset.InternalName(),
+                    ColorToHexConverter.ParseHexString(NewPreset.ColorCode(),
                                                        AlphaComponentPosition.Trailing) ??
                     Colors.Transparent;
             }
@@ -314,6 +314,7 @@ public class NoteColorEvent : UnanimatedEventBase
                 {
                     Time = Time,
                     EndTime = editDialog.NewEndTime,
+                    Preset = editDialog.NewPreset,
                     CustomColor = editDialog.NewCustomColor,
                     NoteTypes = newNoteTypes,
                     Lanes = newLanes
@@ -353,9 +354,18 @@ public class NoteColorEvent : UnanimatedEventBase
             "NoteColours", // wtf stefy, i'm too patriotic for canadian spelling
             string.Join('|', affectedNoteTypes),
             string.Join('|', affectedLanes),
-            ColorToHexConverter.ToHexString(CustomColor, AlphaComponentPosition.Trailing, true,
-                                            true)
         ];
+
+        if (Preset == ColorPreset.CUSTOM)
+        {
+            eventParams.Add(ColorToHexConverter.ToHexString(CustomColor,
+                                                            AlphaComponentPosition.Trailing, true,
+                                                            true));
+        }
+        else
+        {
+            eventParams.Add(Preset.ColorCode());
+        }
         
         return lineStart + string.Join(':', eventParams);
     }
@@ -432,10 +442,6 @@ public class NoteColorEvent : UnanimatedEventBase
             {
                 e.NoteTypes[noteTypeString] = true;
             }
-            else
-            {
-                return null;
-            }
         }
         
         var laneStrings = eventParams[2].Split(new[] { '|', ';' });
@@ -445,13 +451,9 @@ public class NoteColorEvent : UnanimatedEventBase
             {
                 e.Lanes[laneString] = true;
             }
-            else
-            {
-                return null;
-            }
         }
         
-        var colorString = eventParams[1];
+        var colorString = eventParams[3];
         if (colorString == "Reset")
         {
             e.Preset = ColorPreset.RESET;
@@ -459,7 +461,7 @@ public class NoteColorEvent : UnanimatedEventBase
             return e;
         }
         
-        var color = ColorToHexConverter.ParseHexString(eventParams[1],
+        var color = ColorToHexConverter.ParseHexString(eventParams[3],
                                                        AlphaComponentPosition.Trailing);
         if (color == null)
         {
@@ -468,8 +470,8 @@ public class NoteColorEvent : UnanimatedEventBase
         
         e.CustomColor = color.Value;
         foreach (var preset in Enum.GetValues<ColorPreset>())
-        {
-            if (preset.InternalName() == colorString)
+        {   
+            if (preset.ColorCode() == colorString)
             {
                 e.Preset = preset;
                 break;

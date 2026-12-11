@@ -180,14 +180,14 @@ public static class Config
                     settings.ZoomIncrement = 0.25;
                     loadError = true;
                 }
-                
+
                 if (settings.QuickScrollBeats <= 0)
                 {
                     Logger.Warn("quick scroll beats must be > 0");
                     settings.QuickScrollBeats = 5;
                     loadError = true;
                 }
-                
+
                 if (settings.SliderIncrement <= 0)
                 {
                     Logger.Warn("slider increment must be > 0");
@@ -242,7 +242,7 @@ public static class Config
                                 break;
                         }
                     }
-                    
+
                     invalidLaneOrder = !hasTop || !hasBottom || !hasCamera || !hasCenter;
                 }
 
@@ -256,7 +256,8 @@ public static class Config
                 if (settings.JumpTargets.Count == 0)
                 {
                     Logger.Warn("No jump targets.");
-                    settings.JumpTargets = [
+                    settings.JumpTargets =
+                    [
                         "labels",
                         "bpmChanges",
                         "firstNote",
@@ -270,7 +271,8 @@ public static class Config
                 {
                     settings.JumpTargets = settings.JumpTargets.Distinct().ToList();
                     var invalidJumpTarget = false;
-                    List<string> allowedTargets = [
+                    List<string> allowedTargets =
+                    [
                         "labels",
                         "bpmChanges",
                         "firstNote",
@@ -280,7 +282,7 @@ public static class Config
                         "lastMarker",
                         "breakpoint"
                     ];
-                    
+
                     foreach (var target in settings.JumpTargets)
                     {
                         if (target is "chartStart" or "chartEnd")
@@ -296,7 +298,8 @@ public static class Config
 
                     if (invalidJumpTarget)
                     {
-                        settings.JumpTargets = [
+                        settings.JumpTargets =
+                        [
                             "labels",
                             "bpmChanges",
                             "firstNote",
@@ -355,7 +358,7 @@ public static class Config
                     settings.HoldExtensionSearchThreshold = 1;
                     loadError = true;
                 }
-                
+
                 if (settings.PasteAdjustThreshold < 0)
                 {
                     Logger.Warn("Paste adjust threshold >= 0");
@@ -393,6 +396,13 @@ public static class Config
                     Logger.Warn("Audio buffer size must be > 0");
                     Settings.AudioBufferSize = 50;
                     loadError = true;
+                }
+
+                if (Settings.UpdateChecking != "releases" &&
+                    Settings.UpdateChecking != "unanimatedNightly")
+                {
+                    Logger.Warn("Invalid update checking mode: must be \"releases\" or " +
+                                "\"unanimatedNightly\".");
                 }
 
                 Settings = settings;

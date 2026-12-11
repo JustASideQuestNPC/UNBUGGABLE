@@ -211,5 +211,13 @@
         <DependentUpon>UiOffsetEvent.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CountdownRotateEvent.axaml.cs">
+        <DependentUpon>CountdownRotateEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Chart\Notes\UnanimatedEvents\CountdownFontEvent.axaml.cs">
+        <DependentUpon>CountdownFontEvent.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 </Project>
