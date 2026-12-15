@@ -6,12 +6,22 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Logging;
+using Avalonia.Media.Fonts;
 using CommandLine;
 using UNBUGGABLE;
 using UNBUGGABLE.Audio;
 using UNBUGGABLE.ConfigParser;
 
 namespace UNBUGGABLE;
+
+public sealed class CountdownFontCollection : EmbeddedFontCollection
+{
+    public CountdownFontCollection() : base(
+        new Uri("fonts:MyFonts", UriKind.Absolute),
+        new Uri("avares://UNBUGGABLE/Assets/CountdownFonts", UriKind.Absolute))
+    {
+    }
+}
 
 sealed class Program
 {
@@ -129,6 +139,10 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
                      .UsePlatformDetect()
+                     .ConfigureFonts(fontManager =>
+                     {
+                         fontManager.AddFontCollection(new CountdownFontCollection());
+                     })
                      .WithInterFont()
                      .LogToTrace();
     

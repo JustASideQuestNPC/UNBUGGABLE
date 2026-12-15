@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -36,11 +38,44 @@ public class GamePreview : Control
     
     public const int PixelsPerSecond = 650;
 
-    private static readonly Geometry _directionIndicatorShape = new PolylineGeometry([
+    private static readonly Geometry DirectionIndicatorShape = new PolylineGeometry([
         new Point(22, -40),
         new Point(-22, 0),
         new Point(22, 40)
     ], true);
+
+    // same order as the font enum
+    private static readonly List<Typeface> CountdownTypefaces = [
+        new((FontFamily)App.Current.Resources["LiberationSans"]),
+        new((FontFamily)App.Current.Resources["Mostwasted"]),
+        new((FontFamily)App.Current.Resources["PermanentMarker"]),
+        new((FontFamily)App.Current.Resources["LondrinaSolid"]),
+        new((FontFamily)App.Current.Resources["NikkyouSans"]),
+        new((FontFamily)App.Current.Resources["RubikMonoOne"]),
+        new((FontFamily)App.Current.Resources["ZCOOLKuaLie"]),
+        new((FontFamily)App.Current.Resources["Mochiy Pop One"]),
+        new((FontFamily)App.Current.Resources["Jua"]),
+    ];
+
+    // thank you stefy for being too lazy to right a proper function for this
+    private static readonly List<string> CountNumberStrings = [
+        "ONE",
+        "TWO",
+        "THREE",
+        "FOUR",
+        "FIVE",
+        "SIX",
+        "SEVEN",
+        "EIGHT",
+        "NINE",
+        "TEN",
+        "ELEVEN",
+        "TWELVE",
+        "THIRTEEN",
+        "FOURTEEN",
+        "FIFTEEN",
+        "SIXTEEN"
+    ];
 
     private static SolidColorBrush _backgroundBrush;
     private static SolidColorBrush _copBrush;
@@ -370,7 +405,7 @@ public class GamePreview : Control
 
         if (viewableZoomedOut && Config.Settings.EnhancedPreview)
         {
-            var shape = _directionIndicatorShape.Clone();
+            var shape = DirectionIndicatorShape.Clone();
             var transform = new TransformGroup
             {
                 Children =
@@ -385,6 +420,56 @@ public class GamePreview : Control
             shape.Transform = transform;
             
             dc.DrawGeometry(_cameraArrowBrush, null, shape);
+        }
+        
+        // check for custom countdown text
+        if (Chart.Metadata.UnanimatedConfig.Enabled)
+        {
+            var countdownText = "";
+            var countdownTypeface = CountdownTypefaces[1]; // default font is most wasted
+            foreach (var group in Chart.UnanimatedEvents)
+            {
+                if (group.Time > Chart.CurrentTimeRaw)
+                {
+                    break;
+                }
+                
+                foreach (var e in ((UnanimatedEventGroup)group).Events)
+                {
+                    // countdown fonts persist indefinitely
+                    if (e.EventType == EventType.COUNTDOWN_FONT)
+                    {
+                        countdownTypeface = CountdownTypefaces[(int)((CountdownFontEvent)e).Font];
+                    }
+                    // time is already guaranteed to be < current time here
+                    else if (e.EventType == EventType.COUNTDOWN &&
+                             e.EndTime >= Chart.CurrentTimeRaw)
+                    {
+                        if (((CountdownEvent)e).Type is CountdownType.COUNT or
+                            CountdownType.DISPLAY)
+                        {
+                            countdownText = CountNumberStrings[((CountdownEvent)e).CountNumber];
+                        }
+                        else if (((CountdownEvent)e).Type is CountdownType.TEXT)
+                        {
+                            countdownText = ((CountdownEvent)e).CustomText.ToUpper();
+                        }
+                    }
+                }
+            }
+
+            if (countdownText != "")
+            {
+                var brush = new SolidColorBrush(Colors.White)
+                {
+                    Opacity = 0.5
+                };
+                
+                var text = new FormattedText(countdownText, CultureInfo.CurrentCulture,
+                                             FlowDirection.LeftToRight, countdownTypeface, 100,
+                                             brush);
+                dc.DrawText(text, new Point(-text.Width / 2, -text.Height / 2));
+            }
         }
         
         positionOffset.Dispose();

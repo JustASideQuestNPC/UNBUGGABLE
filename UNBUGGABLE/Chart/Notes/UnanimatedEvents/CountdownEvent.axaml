@@ -10,7 +10,7 @@
         <StyleInclude Source="/Dialogs/DialogStyles.axaml" />
     </UserControl.Styles>
     
-    <Border Classes="Container">
+    <Border Classes="Container" Width="500">
         <StackPanel Spacing="5">
             <TextBlock>countdown</TextBlock>
             <ComboBox HorizontalAlignment="Stretch" Name="TypeSelectorBox"
@@ -27,20 +27,20 @@
                     Text: Shows custom text
                 </ToolTip.Tip>
             </ComboBox>
-            <StackPanel Name="CountNumberContainer" Orientation="Horizontal" Height="50"
-                        Spacing="10">
-                <TextBlock>number</TextBlock>
-                <NumericUpDown Name="CountNumberBox" ParsingNumberStyle="Integer" />
-            </StackPanel>
-            <StackPanel Name="CustomTextContainer" Orientation="Horizontal" Height="50"
-                        Spacing="10">
-                <TextBlock>custom text</TextBlock>
-                <TextBox Name="CustomTextBox" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Height="50" Spacing="10">
-                <TextBlock>end time</TextBlock>
-                <TextBox Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />
-            </StackPanel>
+            <Grid Name="CountNumberContainer" ColumnDefinitions="Auto *" Height="50"
+                  ColumnSpacing="10">
+                <TextBlock Grid.Column="0">number</TextBlock>
+                <NumericUpDown Grid.Column="1" Name="CountNumberBox" ParsingNumberStyle="Integer" />
+            </Grid>
+            <Grid Name="CustomTextContainer" ColumnDefinitions="Auto *" Height="50"
+                  ColumnSpacing="10">
+                <TextBlock Grid.Column="0">custom text</TextBlock>
+                <TextBox Grid.Column="1" Name="CustomTextBox" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto *" Height="50" ColumnSpacing="10">
+                <TextBlock Grid.Column="0">end time</TextBlock>
+                <TextBox Grid.Column="1" Name="EndTimeBox" LostFocus="EndTimeBoxLostFocus" />
+            </Grid>
             <StackPanel Orientation="Horizontal" Height="50">
                 <Button Classes="SquareIconButton" Click="ConfirmButtonClick">
                     <materialIcons:MaterialIcon Kind="Check" />

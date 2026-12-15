@@ -8,6 +8,7 @@ using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Media.Fonts;
 using UNBUGGABLE;
 using UNBUGGABLE.Audio;
 using UNBUGGABLE.ConfigParser;

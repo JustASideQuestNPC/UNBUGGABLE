@@ -92,7 +92,8 @@ public class NoteViewer : Control
 
     private static Typeface _numberTypeface =
         new((FontFamily)App.Current.Resources["RobotoMonoBold"]);
-    private static Typeface _beatLineTypeface = new((FontFamily)App.Current.Resources["RobotoMono"]);
+    private static Typeface _beatLineTypeface =
+        new((FontFamily)App.Current.Resources["RobotoMono"]);
     
     private static Geometry _lineArrowShape = new PolylineGeometry([
         new Point(-12, -10),

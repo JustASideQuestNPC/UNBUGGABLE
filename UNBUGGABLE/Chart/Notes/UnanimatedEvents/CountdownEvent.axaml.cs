@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -82,6 +83,7 @@ public partial class CountdownEventDialog : UnanimatedEventBaseDialog
         TypeSelectorBox.SelectedIndex = (int)currentType;
         CountNumberBox.Value = countNumber;
         CustomTextBox.Text = customText;
+        EndTimeBox.Text = endTime.ToString();
         
         CountNumberContainer.IsVisible =
             currentType is CountdownType.COUNT or CountdownType.DISPLAY;
@@ -138,8 +140,6 @@ public class CountdownEvent : UnanimatedEventBase
     public int CountNumber { get; set; } = -1;
     public string CustomText { get; set; } = "";
     
-    // camera resets have nothing to edit, so this always returns null after initialization to
-    // prevent empty commands from being added to the undo stack
     public override async Task<UnanimatedEventBase?> ShowEditDialog(bool isNew = false)
     {
         var editDialog = new CountdownEventDialog(Time, EndTime, Type, CountNumber, CustomText);
@@ -183,7 +183,28 @@ public class CountdownEvent : UnanimatedEventBase
     
     public override string ToCopyPasteString(long startTime)
     {
-        return "todo figure out how tf to serialize custom text";
+        List<string> chunks =
+        [
+            "ccd",
+            $"{Time - startTime}",
+            $"{(int)Type}"
+        ];
+
+        if (Type is CountdownType.COUNT or CountdownType.DISPLAY)
+        {
+            chunks.Add($"{CountNumber}");
+        }
+        else if (Type is CountdownType.TEXT)
+        {
+            chunks.Add($"/{CustomText}/");
+        }
+        
+        if (EndTime > Time)
+        {
+            chunks.Add($"{EndTime - startTime}");
+        }
+        
+        return string.Join(',', chunks);
     }
 
     protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
@@ -242,6 +263,37 @@ public class CountdownEvent : UnanimatedEventBase
 
     public override UnanimatedEventBase? FromCopyPasteChunks(string[] chunks)
     {
-        return null;
+        if (chunks.Length != 4 && chunks.Length != 5)
+        {
+            return null;
+        }
+
+        try
+        {
+            var e = new CountdownEvent
+            {
+                Time = long.Parse(chunks[1]),
+                Type = (CountdownType)int.Parse(chunks[2]),
+            };
+
+            if (e.Type is CountdownType.COUNT or CountdownType.DISPLAY)
+            {
+                e.CountNumber = int.Parse(chunks[3]);
+            }
+            else if (e.Type is CountdownType.TEXT)
+            {
+                e.CustomText = chunks[3][1..^1]; // strip single quotes
+            }
+            
+            if (chunks.Length == 5)
+            {
+                e.EndTime = long.Parse(chunks[4]);
+            }
+            return e;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 }

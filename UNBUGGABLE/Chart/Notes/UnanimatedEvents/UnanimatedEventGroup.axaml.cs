@@ -105,8 +105,10 @@ public partial class EventGroupDialog : UnanimatedEventBaseDialog
 public class UnanimatedEventGroup : CameraChange
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-    private static Regex CopyPasteRegex = new(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+    
+    private static readonly Regex _copyPasteRegex =
+        new(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+    private static readonly Regex _subChunkCopyPasteRegex = new(",(?=(?:[^/]*/[^/]*/)*[^/]*$)");
     
     private static SolidColorBrush _fillBrush;
     private static SolidColorBrush _outlineBrush;
@@ -217,7 +219,7 @@ public class UnanimatedEventGroup : CameraChange
 
     public new static UnanimatedEventGroup? FromCopyPasteString(string str, long startTime)
     {
-        var chunks = CopyPasteRegex.Split(str);
+        var chunks = _copyPasteRegex.Split(str);
         if (chunks.Length != 3)
         {
             return null;
@@ -241,7 +243,8 @@ public class UnanimatedEventGroup : CameraChange
                 continue;
             }
             
-            var subChunks = CopyPasteRegex.Split(eventString);
+            var subChunks = _subChunkCopyPasteRegex.Split(eventString);
+            Logger.Debug(string.Join(", ", subChunks));
             foreach (var eventType in Enum.GetValues<EventType>())
             {
                 if (subChunks[0] == eventType.CopyPasteName())

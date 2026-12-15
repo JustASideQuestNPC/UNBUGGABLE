@@ -24,5 +24,12 @@
          <FontFamily x:Key="SourceCodePro">avares://UNBUGGABLE/Assets/SourceCodePro-Regular.ttf#Source Code Pro</FontFamily>
          <FontFamily x:Key="SourceCodeProBold">avares://UNBUGGABLE/Assets/SourceCodePro-Bold.ttf#Source Code Pro</FontFamily>
          <FontFamily x:Key="SourceCodeProItalic">avares://UNBUGGABLE/Assets/SourceCodePro-Italic.ttf#Source Code Pro</FontFamily>
+         <FontFamily x:Key="LiberationSans">avares://UNBUGGABLE/Assets/CountdownFonts/LiberationSans-Regular.ttf#Liberation Sans</FontFamily>
+         <FontFamily x:Key="LondrinaSolid">avares://UNBUGGABLE/Assets/CountdownFonts/LondrinaSolid-Regular.ttf#Londrina Solid</FontFamily>
+         <FontFamily x:Key="MochiyPopOne">avares://UNBUGGABLE/Assets/CountdownFonts/MochiyPopOne-Regular.ttf#Mochiy Pop One</FontFamily>
+         <FontFamily x:Key="Mostwasted">avares://UNBUGGABLE/Assets/CountdownFonts/Mostwasted.ttf#Most Wazted</FontFamily>
+         <FontFamily x:Key="PermanentMarker">avares://UNBUGGABLE/Assets/CountdownFonts/PermanentMarker-Regular.ttf#Permanent Marker</FontFamily>
+         <FontFamily x:Key="RubikMonoOne">avares://UNBUGGABLE/Assets/CountdownFonts/Rubik-Black.ttf#Rubik Black</FontFamily>
+         <FontFamily x:Key="ZCOOLKuaiLe">avares://UNBUGGABLE/Assets/CountdownFonts/ZCOOLKuaiLe-Regular.ttf#ZCOOL KuaiLe</FontFamily>
      </Application.Resources>
 </Application>

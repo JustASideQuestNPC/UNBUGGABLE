@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Media;
+using Avalonia.Media.Fonts;
 
 namespace UNBUGGABLE.Notes.UnanimatedEvents;
 
@@ -13,7 +16,7 @@ internal class FontAttribute : Attribute
     public string DisplayName { get; }
     public string InternalName { get; }
     
-    internal FontAttribute(string displayName, string internalName, string requiredDlc = "")
+    internal FontAttribute(string displayName, string internalName)
     {
         InternalName = internalName;
         DisplayName = displayName != "" ? displayName : internalName;
@@ -32,11 +35,11 @@ public static class Fonts
         return GetAttr(s)?.InternalName ?? Enum.GetName(s) ?? "";
     }
     
-    private static StageAttribute? GetAttr(Font s)
+    private static FontAttribute? GetAttr(Font s)
     {
         var a = Attribute.GetCustomAttribute(ForValue(s),
-                                             typeof(StageAttribute));
-        return (StageAttribute?)a;
+                                             typeof(FontAttribute));
+        return (FontAttribute?)a;
     }
 
     private static FieldInfo? ForValue(Font s)
@@ -48,7 +51,7 @@ public static class Fonts
 public enum Font
 {
     [Font("Liberation Sans", "LiberationSans")] LIBERATION_SANS,
-    [Font("Most Wasted", "MostWasted")] MOST_WASTED,
+    [Font("Most Wasted", "Mostwasted")] MOST_WASTED,
     [Font("Permanent Marker", "PermanentMarker")] PERMANENT_MARKER,
     [Font("Londrina Solid", "LondrinaSolid")] LONDRINA_SOLID,
     [Font("Nikkyou Sans", "NikkyouSans")] NIKKYOU_SANS,
@@ -66,6 +69,8 @@ public class FontSelectorBoxItem(Font font)
 
 public partial class CountdownFontEventDialog : UnanimatedEventBaseDialog
 {
+    // private static EmbeddedFontCollection _fontCollection
+    
     public Font NewFont { get; private set; }
     
     private readonly ObservableCollection<FontSelectorBoxItem> _fontSelectors = [];
@@ -73,7 +78,12 @@ public partial class CountdownFontEventDialog : UnanimatedEventBaseDialog
     public CountdownFontEventDialog(Font currentFont)
     {
         InitializeComponent();
-
+        
+        // var fc = new EmbeddedFontCollection(new Uri("fonts:App", UriKind.Absolute),
+        //                                     new Uri("avares://AvaloniaApplication25/Assets",
+        //                                             UriKind.Absolute));
+        // FontManager.Current.AddFontCollection(fc);
+        
         foreach (var font in Enum.GetValues<Font>())
         {
             _fontSelectors.Add(new FontSelectorBoxItem(font));
