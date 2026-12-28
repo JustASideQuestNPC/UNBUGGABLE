@@ -339,15 +339,15 @@ public class GamePreview : Control
             {
                 if (viewableZoomedOut)
                 {
-                    CameraPosition = new Vector3D(0, 2, -8);
+                    CameraPosition = new Vector3D(0, 2, -9);
                 }
                 else if (viewableNotesFromRight)
                 {
-                    CameraPosition = new Vector3D(5.5, 2, -6);
+                    CameraPosition = new Vector3D(5.5, 2, -7);
                 }
                 else
                 {
-                    CameraPosition = new Vector3D(-5.5, 2, -6);
+                    CameraPosition = new Vector3D(-5.5, 2, -7);
                 }
             }
             
@@ -426,6 +426,7 @@ public class GamePreview : Control
         if (Chart.Metadata.UnanimatedConfig.Enabled)
         {
             var countdownText = "";
+            var forceUpper = false;
             var countdownTypeface = CountdownTypefaces[1]; // default font is most wasted
             foreach (var group in Chart.UnanimatedEvents)
             {
@@ -440,19 +441,22 @@ public class GamePreview : Control
                     if (e.EventType == EventType.COUNTDOWN_FONT)
                     {
                         countdownTypeface = CountdownTypefaces[(int)((CountdownFontEvent)e).Font];
+                        // for some reason, unbeatable forces text in specifically rubik to be
+                        // uppercase, but not any other fonts
+                        forceUpper = ((CountdownFontEvent)e).Font == Font.RUBIK_MONO_ONE;
                     }
                     // time is already guaranteed to be < current time here
                     else if (e.EventType == EventType.COUNTDOWN &&
                              e.EndTime >= Chart.CurrentTimeRaw)
                     {
                         if (((CountdownEvent)e).Type is CountdownType.COUNT or
-                            CountdownType.DISPLAY)
+                            CountdownType.DISPLAY && ((CountdownEvent)e).CountNumber >= 1)
                         {
-                            countdownText = CountNumberStrings[((CountdownEvent)e).CountNumber];
+                            countdownText = CountNumberStrings[((CountdownEvent)e).CountNumber - 1];
                         }
                         else if (((CountdownEvent)e).Type is CountdownType.TEXT)
                         {
-                            countdownText = ((CountdownEvent)e).CustomText.ToUpper();
+                            countdownText = ((CountdownEvent)e).CustomText;
                         }
                     }
                 }
@@ -460,6 +464,11 @@ public class GamePreview : Control
 
             if (countdownText != "")
             {
+                if (forceUpper)
+                {
+                    countdownText = countdownText.ToUpper();
+                }
+
                 var brush = new SolidColorBrush(Colors.White)
                 {
                     Opacity = 0.5

@@ -33,11 +33,13 @@
                     <TextBlock>calculator</TextBlock>
                 </Button>
                 <TextBlock Grid.Row="1" Grid.Column="0">x1</TextBlock>
-                <NumericUpDown Grid.Row="1" Grid.Column="1" Increment="0.1" Name="StartXInput" />
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Increment="0.1" Name="StartXInput"
+                               Minimum="0" Maximum="1 "/>
                 <TextBlock Grid.Row="2" Grid.Column="0">y1</TextBlock>
                 <NumericUpDown Grid.Row="2" Grid.Column="1" Increment="0.1" Name="StartYInput" />
                 <TextBlock Grid.Row="3" Grid.Column="0">x2</TextBlock>
-                <NumericUpDown Grid.Row="3" Grid.Column="1" Increment="0.1" Name="EndXInput" />
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Increment="0.1" Name="EndXInput"
+                               Minimum="0" Maximum="1 "/>
                 <TextBlock Grid.Row="4" Grid.Column="0">y2</TextBlock>
                 <NumericUpDown Grid.Row="4" Grid.Column="1" Increment="0.1" Name="EndYInput" />
             </Grid>

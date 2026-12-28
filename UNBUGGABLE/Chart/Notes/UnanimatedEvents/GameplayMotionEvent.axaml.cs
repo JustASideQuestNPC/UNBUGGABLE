@@ -59,49 +59,38 @@ public class GameplayMotionEvent : UnanimatedEventBase
     {
         List<string> lines = [];
 
-        if (ScreenShake is >= 0)
+        if (ScreenShake == 0)
         {
-            if (ScreenShake == 0)
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:False");
-            }
-            else
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:True");
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
-                          $"ScreenShakeIntensity:{ScreenShake}");
-            }
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:False");
+        }
+        else
+        {
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenShake:True");
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
+                      $"ScreenShakeIntensity:{ScreenShake}");
         }
         
-        if (Rotation is >= 0)
+        if (Rotation == 0)
         {
-            if (Rotation == 0)
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:False");
-            }
-            else
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:True");
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
-                          $"ScreenRotIntensity:{Rotation}");
-            }
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:False");
+        }
+        else
+        {
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenRot:True");
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
+                      $"ScreenRotIntensity:{Rotation}");
         }
         
-        if (Zoom is >= 0)
+        if (Zoom == 0)
         {
-            if (Zoom == 0)
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:False");
-            }
-            else
-            {
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:True");
-                lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
-                          $"ScreenZoomIntensity:{Zoom}");
-            }
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:False");
         }
-        
-        
+        else
+        {
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset},ScreenZoom:True");
+            lines.Add($"Gameplay,{Time + Chart.Metadata.ChartOffset}," +
+                      $"ScreenZoomIntensity:{Zoom}");
+        }
         
         return string.Join("\r\n", lines);
     }

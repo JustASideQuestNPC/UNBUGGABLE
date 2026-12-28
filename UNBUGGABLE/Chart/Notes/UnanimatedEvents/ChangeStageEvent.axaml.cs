@@ -54,7 +54,7 @@ public static class Stages
 
 public enum Stage
 {
-    [Stage("None", "")] NONE,
+    [Stage("Reset", "Reset")] RESET,
     [Stage("Train Station", "TrainStationRhythm")] TRAIN_STATION,
     [Stage("Stadium (Past)", "StadiumPast")] STADIUM_PAST,
     [Stage("Stadium (Present)", "StadiumPresent")] STADIUM_PRESENT,
@@ -107,7 +107,7 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
 
         foreach (var stage in Enum.GetValues<Stage>())
         {
-            if (stage == Stage.NONE)
+            if (stage == Stage.RESET)
             {
                 continue;
             }
@@ -149,7 +149,7 @@ public partial class ChangeStageEventDialog : UnanimatedEventBaseDialog
 
 public class ChangeStageEvent : UnanimatedEventBase
 {
-    public Stage Stage { get; set; } = Stage.NONE;
+    public Stage Stage { get; set; } = Stage.RESET;
 
     public override EventType EventType => EventType.STAGE_CHANGE;
 

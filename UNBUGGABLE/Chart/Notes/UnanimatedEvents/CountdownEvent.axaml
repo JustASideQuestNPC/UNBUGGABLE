@@ -30,7 +30,8 @@
             <Grid Name="CountNumberContainer" ColumnDefinitions="Auto *" Height="50"
                   ColumnSpacing="10">
                 <TextBlock Grid.Column="0">number</TextBlock>
-                <NumericUpDown Grid.Column="1" Name="CountNumberBox" ParsingNumberStyle="Integer" />
+                <NumericUpDown Grid.Column="1" Name="CountNumberBox" ParsingNumberStyle="Integer"
+                               Minimum="-1" Maximum="16" />
             </Grid>
             <Grid Name="CustomTextContainer" ColumnDefinitions="Auto *" Height="50"
                   ColumnSpacing="10">

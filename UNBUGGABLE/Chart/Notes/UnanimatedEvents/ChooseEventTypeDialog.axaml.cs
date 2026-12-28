@@ -105,6 +105,7 @@ public enum EventType
     [EventType("Show/Hide BG Video", "bsh", typeof(BgVideoShowHideEvent))] BG_VIDEO_SHOW_HIDE,
     [EventType("BG Video Aspect Ratio", "bar",
                typeof(BgVideoAspectRatioEvent))] BG_VIDEO_ASPECT_RATIO,
+    [EventType("Lock Background Video", "lbv", typeof(BgVideoLockEvent))] BG_VIDEO_LOCK,
     [EventType("Custom Countdown", "ccd", typeof(CountdownEvent))] COUNTDOWN,
     [EventType("Rotate Countdown", "cdr", typeof(CountdownRotateEvent))] COUNTDOWN_ROTATE,
     [EventType("Countdown Font", "cdf", typeof(CountdownFontEvent))] COUNTDOWN_FONT,

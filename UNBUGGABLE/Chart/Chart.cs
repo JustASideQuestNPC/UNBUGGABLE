@@ -86,7 +86,7 @@ public static partial class Chart
             public bool Enabled = false;
             public bool ShowBackgroundVideo = false;
             public bool DisableMouseMovement = false;
-            public Stage DefaultStage = Stage.NONE;
+            public Stage DefaultStage = Stage.RESET;
             public CountdownConfigEvent CountdownConfig = new();
         }
         
@@ -2543,6 +2543,14 @@ public static partial class Chart
     private static bool TryParseEvents(string[] lines, ref int i, ref List<string> errors)
     {
         ++i;
+        
+        // erik's editor (and only erik's editor) adds this to the top of the events section for
+        // some reason
+        if (lines[i].Trim() == "0,0,\"cover.png\",0,0")
+        {
+            ++i;
+        }
+        
         // the UNANIMATED category is special and used for setup
         for (; i < lines.Length; ++i)
         {
@@ -2832,7 +2840,7 @@ public static partial class Chart
             await writer.WriteLineAsync("UNANIMATED,0,ShowBackgroundVideo");
         }
 
-        if (Metadata.UnanimatedConfig.DefaultStage != Stage.NONE)
+        if (Metadata.UnanimatedConfig.DefaultStage != Stage.RESET)
         {
             await writer.WriteLineAsync(
                 $"UNANIMATED,0,DefaultStageScene:" +

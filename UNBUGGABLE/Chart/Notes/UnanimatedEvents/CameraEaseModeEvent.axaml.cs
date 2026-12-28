@@ -182,7 +182,13 @@ public class CameraEaseModeEvent : UnanimatedEventBase
     
     public override string ToEventString()
     {
-        return $"Camera,{Time + Chart.Metadata.ChartOffset},EaseMode:{EaseMode.InternalName()}";
+        var eventString = $"Camera,{Time + Chart.Metadata.ChartOffset},EaseMode:{EaseMode.InternalName()}";
+        if (EaseMode == EaseMode.CUBIC_BEZIER)
+        {
+            eventString += $":{BezierStart.X}:{BezierStart.Y}:{BezierEnd.X}:{BezierEnd.Y}";
+        }
+
+        return eventString;
     }
     
     public override string ToCopyPasteString(long startTime)
@@ -220,7 +226,7 @@ public class CameraEaseModeEvent : UnanimatedEventBase
 
             return new CameraEaseModeEvent
             {
-                Time = Time,
+                Time = startTime,
                 EaseMode = EaseMode.CUBIC_BEZIER,
                 BezierStart = new Vector(x1, y1),
                 BezierEnd = new Vector(x2, y2)

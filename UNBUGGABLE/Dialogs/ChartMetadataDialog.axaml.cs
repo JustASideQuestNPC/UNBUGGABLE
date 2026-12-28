@@ -18,6 +18,7 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
     
     private DifficultySlot _difficultySlot;
     private double _initialOffset;
+    private readonly long _previewTime; // can't be modified in the window; stored to not be reset
     
     public CountdownConfigEvent CountdownConfig { get; private set; }
     public bool CountdownConfigEdited { get; private set; } = false;
@@ -25,6 +26,8 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
     public ChartMetadataDialog(Chart.MetadataContainer currentMetadata)
     {
         InitializeComponent();
+        
+        _previewTime = currentMetadata.PreviewStartTime;
 
         _initialOffset = currentMetadata.ChartOffset;
         SongNameBox.Text = currentMetadata.SongName;
@@ -148,13 +151,14 @@ public partial class ChartMetadataDialog : BaseDialog<Chart.MetadataContainer>
             DifficultyName = DifficultyNameBox.Text ?? "",
             DifficultyLevel = (int)(DifficultyLevelBox.Value ?? 0),
             ChartOffset = long.Parse(OffsetBox.Text ?? "0"),
+            PreviewStartTime = _previewTime,
             UnanimatedConfig = new Chart.MetadataContainer.UnanimatedConfigContainer
             {
                 Enabled = UnanimatedToggle.IsChecked ?? false,
                 ShowBackgroundVideo = UnanimatedShowBackgroundVideoToggle.IsChecked ?? false,
                 DefaultStage =
                     ((StageSelectorBoxItem?)UnanimatedDefaultStageBox.SelectedItem)?.Stage ??
-                    Stage.NONE
+                    Stage.RESET
             }
         };
         

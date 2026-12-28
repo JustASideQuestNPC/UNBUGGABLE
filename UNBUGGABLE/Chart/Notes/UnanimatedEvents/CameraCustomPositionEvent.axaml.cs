@@ -86,8 +86,8 @@ public class CameraCustomPositionEvent : UnanimatedEventBase
     
     public bool Offset { get; set; }
     // these default to the preset CenterWide
-    public Vector3D Position { get; set; } = new(0, 2, -8);
-    public Vector3D StartPosition { get; set; } = new(0, 2, -8);
+    public Vector3D Position { get; set; } = new(0, 2, -9);
+    public Vector3D StartPosition { get; set; } = new(0, 2, -9);
     public bool UseStart { get; set; }
     public bool Reverse { get; set; }
     public new bool Instant { get; set; }

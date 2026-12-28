@@ -126,7 +126,7 @@ public class BgCharacterOpacityEvent : UnanimatedEventBase
         var eventString = EndTime > Time ?
             $"Character,{Time + Chart.Metadata.ChartOffset}," +
                 $"{EndTime + Chart.Metadata.ChartOffset},SetBGOpacity:{Opacity}:" :
-            $"Camera,{Time + Chart.Metadata.ChartOffset},SetBGOpacity:{Opacity}:";
+            $"Character,{Time + Chart.Metadata.ChartOffset},SetBGOpacity:{Opacity}:";
 
         List<string> affected = [];
         foreach (var (key, value) in AffectedCharacters)
