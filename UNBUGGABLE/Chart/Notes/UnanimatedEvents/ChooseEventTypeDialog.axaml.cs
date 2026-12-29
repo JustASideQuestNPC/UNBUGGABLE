@@ -87,7 +87,7 @@ public enum EventType
                typeof(GameplayMotionEvent))] GAMEPLAY_MOTION,
     [EventType("Configure Enemy Debris", "ndb", typeof(NoteDebrisEvent))] NOTE_DEBRIS,
     [EventType("Note Color", "ncl", typeof(NoteColorEvent))] NOTE_COLOR,
-    [EventType("Note in Range Color", "nrc", typeof(NoteInRangeColorEvent))] NOTE_IN_RANGE_COLOR,
+    [EventType("Note Approach Color", "nrc", typeof(NoteInRangeColorEvent))] NOTE_IN_RANGE_COLOR,
     [EventType("Reset Visuals", "vra", typeof(VisualsResetAllEvent))] VISUALS_RESET_ALL,
     [EventType("Time and Weather", "vtw", typeof(WeatherEvent))] WEATHER,
     [EventType("Cloud Rotation", "clr", typeof(CloudRotationEvent))] CLOUD_ROTATION,

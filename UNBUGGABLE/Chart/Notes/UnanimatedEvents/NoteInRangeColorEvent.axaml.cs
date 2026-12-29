@@ -164,7 +164,7 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
             $"Gameplay,{Time + Chart.Metadata.ChartOffset},";
         
         List<string> eventParams = [
-            "NoteColours", // wtf stefy, i'm too patriotic for canadian spelling
+            "NoteInRangeColour", // wtf stefy, i'm too patriotic for canadian spelling
             ColorToHexConverter.ToHexString(CustomColor, AlphaComponentPosition.Trailing, true,
                                             true)
         ];
@@ -176,7 +176,7 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
     {
         List<string> chunks =
         [
-            "ncl",
+            "nrc",
             $"{Time - startTime}",
             $"{(int)Preset}",
             ColorToHexConverter.ToHexString(CustomColor, AlphaComponentPosition.Trailing, true,
@@ -193,9 +193,19 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
 
     protected override UnanimatedEventBase? FromEventStringChunks(string[] chunks, long startTime)
     {
-        if (chunks is not ["Gameplay", _, _])
+        if ((chunks.Length != 3 && chunks.Length != 4) || chunks[0] != "Gameplay")
         {
             return null;
+        }
+        
+        long endTime;
+        if (long.TryParse(chunks[2], out var time))
+        {
+            endTime = time;
+        }
+        else
+        {
+            endTime = startTime;
         }
         
         var eventParams = chunks[^1].Split(':');
@@ -206,7 +216,8 @@ public class NoteInRangeColorEvent : UnanimatedEventBase
         
         var e = new NoteInRangeColorEvent
         {
-            Time = startTime
+            Time = startTime,
+            EndTime = endTime
         };
         
         var colorString = eventParams[1];

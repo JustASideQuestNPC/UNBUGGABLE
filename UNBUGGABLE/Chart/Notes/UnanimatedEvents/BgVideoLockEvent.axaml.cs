@@ -92,7 +92,7 @@ public partial class BgVideoLockEventDialog : UnanimatedEventBaseDialog
 
 public class BgVideoLockEvent : UnanimatedEventBase
 {
-    public override EventType EventType => EventType.WEATHER;
+    public override EventType EventType => EventType.BG_VIDEO_LOCK;
     public LockMode LockMode { get; set; } = LockMode.NONE;
     
     // camera resets have nothing to edit, so this always returns null after initialization to

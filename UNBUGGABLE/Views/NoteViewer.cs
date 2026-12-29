@@ -436,11 +436,11 @@ public class NoteViewer : Control
                             _breakpointArrowScale);
         }
 
-        // preview start time is in seconds
-        if (Chart.Metadata.PreviewStartTime * 1000 - Chart.Metadata.ChartOffset > 0)
+        if (Chart.Metadata.PreviewStartTime > 0)
         {
-            RenderArrowLine(dc, Chart.Metadata.PreviewStartTime * 1000 - Chart.Metadata.ChartOffset,
-                            _previewStartLineStyle, _previewStartArrowScale);
+            // preview start time is in seconds
+            RenderArrowLine(dc, Chart.Metadata.PreviewStartTime * 1000, _previewStartLineStyle,
+                            _previewStartArrowScale);
         }
         
         // always render unanimated events last so they appear on top of camera changes

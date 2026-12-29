@@ -437,7 +437,8 @@ public partial class MainWindowViewModel : ViewModelBase
                     "*.osu",
                     "*.auto",
                     "*.mp3",
-                    "*.wav"
+                    "*.wav",
+                    // "*.ogg"
                 ]
             }]
         });
@@ -445,9 +446,9 @@ public partial class MainWindowViewModel : ViewModelBase
         if (files.Count > 0)
         {
             var path = files[0].Path;
-            
             bool loaded;
-            if (path.AbsoluteUri.EndsWith(".mp3") || path.AbsoluteUri.EndsWith(".wav"))
+            if (path.AbsoluteUri.EndsWith(".mp3") || path.AbsoluteUri.EndsWith(".wav") ||
+                path.AbsoluteUri.EndsWith(".ogg"))
             {
                 loaded = await ChartBuilder.ChartBuilder.TryCreateChartFromAudio(path.LocalPath);
             }

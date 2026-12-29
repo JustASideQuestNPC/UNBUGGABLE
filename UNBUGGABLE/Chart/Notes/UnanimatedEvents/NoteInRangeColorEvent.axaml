@@ -13,7 +13,7 @@
     
     <Border Classes="Container">
         <StackPanel Spacing="5">
-             <TextBlock>unanimated: note colors</TextBlock>
+             <TextBlock>unanimated: note approach color</TextBlock>
             
             <DockPanel VerticalSpacing="10" Width="380">
                 <cp:ColorCanvasControls DockPanel.Dock="Top" Name="ColorCanvas" />

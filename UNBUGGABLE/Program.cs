@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Avalonia.Logging;
 using Avalonia.Media.Fonts;
 using CommandLine;
+using CSCore.Codecs;
 using UNBUGGABLE;
 using UNBUGGABLE.Audio;
 using UNBUGGABLE.ConfigParser;
